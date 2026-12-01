@@ -603,6 +603,50 @@
 
         <!-- Основная рабочая область -->
         <main class="flex-1 overflow-y-auto px-4 py-3.5 relative z-10">
+            <!-- ВКЛАДКА 1: СЛОТ -->
+            <section id="tab-spin" class="space-y-3 pb-4 tab-enter">
+                <div class="glass-card rounded-3xl p-3.5">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span id="rarity-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-500/12 text-violet-200 border border-violet-500/25">
+                            Готов к выдаче
+                        </span>
+                        <span id="combo-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-200 border border-amber-400/40 mono-num">
+                            COMBO x2
+                        </span>
+                        <span id="equipped-frame-label" class="text-[10px] text-zinc-400 truncate">
+                            Рамка: Базовая
+                        </span>
+                    </div>
+
+                    <!-- Корпус российского автомобильного номера -->
+                    <div id="plate-card" class="ru-plate h-[86px] w-full my-1 select-none">
+                        <div id="plate-sheen" class="plate-sheen"></div>
+                        <!-- Основная часть: Буква + 3 цифры + 2 буквы -->
+                        <div class="flex-1 flex items-center justify-center gap-1.5 px-3 text-[#141416]">
+                            <span id="plate-l1" class="plate-font text-[40px] font-bold leading-none">Е</span>
+                            <span id="plate-digits" class="plate-font text-[50px] font-bold leading-none tracking-tight">575</span>
+                            <span id="plate-l23" class="plate-font text-[40px] font-bold leading-none">АВ</span>
+                        </div>
+                        <!-- Разделительная линия ГОСТ -->
+                        <div class="plate-divider"></div>
+                        <!-- Правая секция: Регион + RUS + Флаг РФ -->
+                        <div class="w-[84px] flex flex-col items-center justify-center px-1.5 text-[#141416]">
+                            <span id="plate-region" class="plate-font text-[30px] font-bold leading-none">777</span>
+                            <div class="flex items-center gap-1 mt-1">
+                                <span class="text-[10px] font-extrabold tracking-tight text-[#141416] leading-none">RUS</span>
+                                <div class="rus-flag">
+                                    <div class="flex-1 bg-white"></div>
+                                    <div class="flex-1 bg-[#0039a6]"></div>
+                                    <div class="flex-1 bg-[#d52b1e]"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="plate-reason" class="text-center text-[11px] text-zinc-400 mt-1.5 truncate">
+                        Нажмите «Крутить номер»
+                    </div>
+
                     <!-- Полоса категории выпавшего номера внизу слота -->
                     <div id="dramatic-callout" class="mt-2.5 min-h-[26px] rounded-xl px-3 py-1 bg-[#161326]/90 border border-violet-500/20 flex items-center justify-between text-[11px]">
                         <span id="dramatic-callout-text" class="text-zinc-300 font-medium truncate">
@@ -1729,6 +1773,36 @@
         // ==========================================
         // 4. ГЕНЕРАЦИЯ НОМЕРОВ РФ, РАМОК И ПОЧАСОВОЙ ДОХОД
         // ==========================================
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function rollRarityIndex(tierIndex) {
+            const dist = getAdjustedWeights(tierIndex);
+            const total = dist.reduce((sum, item) => sum + item.weight, 0);
+            if (total <= 0) return 0;
+            let roll = Math.random() * total;
+            for (let i = 0; i < dist.length; i++) {
+                if (dist[i].weight <= 0) continue;
+                if (roll < dist[i].weight) return i;
+                roll -= dist[i].weight;
+            }
+            return 0;
+        }
+
+        function generateRandomRollingPlate() {
+            return {
+                l1: pickRandom(PLATE_LETTERS),
+                digits: String(randInt(0, 999)).padStart(3, '0'),
+                l23: `${pickRandom(PLATE_LETTERS)}${pickRandom(PLATE_LETTERS)}`,
+                region: pickRandom(ALL_REGIONS)
+            };
+        }
+
         function formatRub(num) {
             return Math.round(Number(num) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
         }
@@ -2087,7 +2161,7 @@
 
             const isLegendaryOrAbove = plate.rarityIndex >= 4;
             if (isLegendaryOrAbove) {
-                triggerCelebration(plate.rarityId, activeToken);
+                triggerCelebration(plate.rarityId);
                 pulseAppShell();
                 setVignette(plate.rarityId, true);
                 setDramaticCallout(
@@ -3311,20 +3385,20 @@
                 color: colors[0] || '#fbbf24'
             });
 
-        function initApp() {
-            try {
-                if (!state) state = createInitialState();
-                processTelegramAndReferralParams();
-                const now = Date.now();
-                const offlineSec = Math.min(86400, Math.max(0, (now - (state.lastHourlyTickAt || now)) / 1000));
-                state.lastHourlyTickAt = now;
-                updateHourlyAccrual(offlineSec);
-                syncCurrentPlayerToRealRegistry();
-                renderAll();
-            } catch (err) {
-                console.error('Ошибка инициализации:', err);
-            } finally {
-                runIntroSplash();
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+                const speed = 2.2 + Math.random() * (celebMode === 'deity' ? 6.5 : 4.8);
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.2,
+                    gravity: 0.085,
+                    radius: 1.8 + Math.random() * 2.4,
+                    color: colors[i % colors.length] || '#fbbf24',
+                    alpha: 1,
+                    decay: 0.013 + Math.random() * 0.012
+                });
             }
         }
 
@@ -3419,7 +3493,10 @@
         // ==========================================
         // 12. ЗАСТАВКА ПРИ ВХОДЕ И ИНИЦИАЛИЗАЦИЯ
         // ==========================================
+        let splashDismissed = false;
         function runIntroSplash() {
+            if (splashDismissed) return;
+            splashDismissed = true;
             const splash = document.getElementById('splash-screen');
             if (!splash) return;
             setTimeout(() => {
@@ -3427,17 +3504,33 @@
                 setTimeout(() => {
                     splash.remove();
                 }, 700);
-            }, 1650);
+            }, 1250);
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            const now = Date.now();
-            const offlineSec = Math.min(86400, Math.max(0, (now - (state.lastHourlyTickAt || now)) / 1000));
-            state.lastHourlyTickAt = now;
-            updateHourlyAccrual(offlineSec);
-            renderAll();
-            runIntroSplash();
-        });
+        function bootstrapApp() {
+            try {
+                if (!state) state = createInitialState();
+                processTelegramAndReferralParams();
+                const now = Date.now();
+                const offlineSec = Math.min(86400, Math.max(0, (now - (state.lastHourlyTickAt || now)) / 1000));
+                state.lastHourlyTickAt = now;
+                updateHourlyAccrual(offlineSec);
+                syncCurrentPlayerToRealRegistry();
+                renderAll();
+            } catch (err) {
+                console.error('Ошибка инициализации:', err);
+            } finally {
+                runIntroSplash();
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', bootstrapApp);
+        } else {
+            bootstrapApp();
+        }
+        // Страховочный таймер на случай задержки событий загрузки
+        setTimeout(runIntroSplash, 2200);
     </script>
 </body>
 </html>
