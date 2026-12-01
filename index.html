@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&family=JetBrains+Mono:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* Базовые настройки для мобильного интерфейса */
+        /* Базовые настройки для мобильного и десктопного интерфейса */
         * {
             -webkit-tap-highlight-color: transparent;
             user-select: none;
@@ -63,6 +63,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            cursor: pointer;
             transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
         }
 
@@ -91,7 +92,7 @@
         }
 
         .splash-title-anim {
-            animation: splashTitleReveal 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: splashTitleReveal 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
             text-shadow: 0 0 28px rgba(192, 132, 252, 0.45), 0 0 60px rgba(124, 58, 237, 0.25);
         }
 
@@ -325,13 +326,14 @@
 <body class="min-h-screen flex justify-center items-start sm:py-3">
 
     <!-- Красивая курсивная заставка при входе в игру -->
-    <div id="splash-screen">
+    <div id="splash-screen" onclick="dismissIntroSplash()">
         <div class="text-center px-6">
             <div class="text-[11px] uppercase tracking-[0.28em] text-violet-300/80 mb-2 font-semibold">НОМЕРА РФ</div>
             <div class="splash-italic-title splash-title-anim text-5xl sm:text-6xl text-white">
                 RusNumberSpin
             </div>
-            <div class="mt-4 w-24 h-[1px] mx-auto bg-gradient-to-r from-transparent via-violet-400/70 to-transparent"></div>
+            <div class="mt-3 text-[11px] text-violet-200/70">Нажмите в любом месте или дождитесь запуска</div>
+            <div class="mt-3 w-24 h-[1px] mx-auto bg-gradient-to-r from-transparent via-violet-400/70 to-transparent"></div>
         </div>
     </div>
 
@@ -347,11 +349,10 @@
         <!-- Фоновое свечение -->
         <div id="ambient-glow" class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[360px] h-[240px] rounded-full bg-violet-600/18 blur-[80px] transition-all duration-700"></div>
 
-        <!-- Верхняя панель: Профиль с рамкой, Баланс ₽, Изумруды 💎, Почасовой сбор -->
+        <!-- Верхняя панель -->
         <header class="px-4 pt-3.5 pb-3 bg-[#100f1b]/94 backdrop-blur-md border-b border-violet-500/20 sticky top-0 z-20">
             <div class="flex items-center justify-between mb-2.5 gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <!-- Аватар игрока с выбранной рамкой -->
                     <div id="header-avatar-ring" class="avatar-frame-ring frame-style-none w-9 h-9 bg-[#19162b] text-xs font-extrabold text-violet-200 shrink-0">
                         <span id="header-avatar-text">ТЫ</span>
                     </div>
@@ -400,7 +401,7 @@
                 </div>
             </div>
 
-            <!-- Почасовой доход (копится сам, но НЕ прибавляется автоматически — только по кнопке «Забрать») -->
+            <!-- Почасовой доход -->
             <div class="mt-2 bg-[#151226]/95 rounded-xl px-3 py-2 border border-amber-500/25 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5 text-[10px] text-zinc-400">
@@ -428,8 +429,6 @@
 
             <!-- ВКЛАДКА 1: РУЛЕТКА -->
             <section id="tab-spin" class="h-full flex flex-col justify-between gap-2.5 tab-enter">
-
-                <!-- Бейдж редкости и причина оценки -->
                 <div class="flex items-center justify-between min-h-[26px] gap-2">
                     <span id="rarity-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-500/12 text-violet-200 border border-violet-500/25">
                         Готов к выдаче
@@ -444,7 +443,6 @@
                     </div>
                 </div>
 
-                <!-- Блок российского госномера ГОСТ РФ -->
                 <div class="my-auto py-0.5 relative">
                     <div class="flex items-center justify-between mb-1.5 px-0.5">
                         <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">ГОСТ Р 50577-2018</span>
@@ -456,17 +454,14 @@
                     <div id="plate-card" class="ru-plate w-full h-[106px] mx-auto select-none">
                         <div id="plate-sheen" class="plate-sheen"></div>
 
-                        <!-- Левая основная секция: буква + цифры + 2 буквы -->
                         <div class="flex-1 flex items-center justify-center px-3 gap-0.5 sm:gap-1 bg-white">
                             <span id="plate-l1" class="plate-font text-[52px] font-bold leading-none text-[#141416]">Е</span>
                             <span id="plate-digits" class="plate-font text-[56px] font-bold tracking-tight leading-none text-[#141416] mx-0.5">575</span>
                             <span id="plate-l23" class="plate-font text-[52px] font-bold leading-none text-[#141416]">АВ</span>
                         </div>
 
-                        <!-- Вертикальный разделитель -->
                         <div class="plate-divider"></div>
 
-                        <!-- Правая секция региона: крупный регион + RUS + флаг РФ -->
                         <div class="w-[88px] flex flex-col items-center justify-between py-2 px-1.5 bg-white">
                             <span id="plate-region" class="plate-font text-[38px] font-bold leading-none text-[#141416] mt-0.5">777</span>
                             <div class="flex items-center justify-between w-full px-1 mt-auto">
@@ -480,7 +475,6 @@
                         </div>
                     </div>
 
-                    <!-- Полоса анонса для Легендарного+ и ценных серий -->
                     <div id="dramatic-callout" class="mt-2 min-h-[24px] rounded-xl px-3 py-1 bg-[#161326]/90 border border-violet-500/20 flex items-center justify-between text-[11px]">
                         <span id="dramatic-callout-text" class="text-zinc-400 font-medium truncate">
                             От Легендарного и выше — драматичная пауза и салют
@@ -488,7 +482,6 @@
                         <span id="dramatic-callout-tag" class="text-[10px] font-bold text-amber-300/90 shrink-0 ml-2">★ VIP</span>
                     </div>
 
-                    <!-- Автопродажа и скорость Турбо -->
                     <div class="mt-2 glass-card rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
                         <button onclick="openAutoSellModal()" class="tap-btn flex items-center gap-1.5 text-left min-w-0 group">
                             <span class="w-2 h-2 rounded-full bg-violet-400 shrink-0"></span>
@@ -503,7 +496,6 @@
                         </button>
                     </div>
 
-                    <!-- Лента последних редких находок -->
                     <div class="mt-2 bg-[#11101c]/80 rounded-xl border border-violet-500/12 px-3 py-1.5">
                         <div class="flex items-center justify-between text-[10px] text-zinc-400 mb-1">
                             <span>Редкие находки</span>
@@ -515,7 +507,6 @@
                     </div>
                 </div>
 
-                <!-- Тарифы, кнопка крутки и быстрый импульс -->
                 <div class="space-y-2">
                     <div class="grid grid-cols-3 gap-1.5 bg-[#11101c] border border-violet-500/20 p-1 rounded-xl">
                         <button onclick="setTier(0)" id="tier-btn-0" class="tap-btn tier-btn py-1.5 px-1.5 rounded-lg text-[11px] font-semibold bg-violet-600 text-white shadow-sm">
@@ -557,7 +548,7 @@
                 </div>
             </section>
 
-            <!-- ВКЛАДКА 2: ГАРАЖ + ТЮНИНГ ЗА ИЗУМРУДЫ (ЗАМЕНА ЦИФРЫ / БУКВЫ / РЕГИОНА) -->
+            <!-- ВКЛАДКА 2: ГАРАЖ + ТЮНИНГ ЗА ИЗУМРУДЫ -->
             <section id="tab-garage" class="hidden space-y-3 pb-4 tab-enter">
                 <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
                     <div>
@@ -569,7 +560,6 @@
                     </button>
                 </div>
 
-                <!-- Блок замены цифры, буквы или региона за изумруды (💎) -->
                 <div class="glass-card rounded-2xl p-3.5 space-y-2.5 border-emerald-500/25">
                     <div class="flex items-center justify-between">
                         <div>
@@ -651,7 +641,6 @@
                     </div>
                 </div>
 
-                <!-- Создание собственного предложения обмена -->
                 <div class="glass-card rounded-2xl p-3.5 space-y-2">
                     <div class="text-xs font-bold text-white">Выставить свой номер на обмен</div>
                     <div class="flex items-center gap-2">
@@ -663,10 +652,8 @@
                     </div>
                 </div>
 
-                <!-- Список активных офферов игроков -->
                 <div id="trade-offers-list" class="space-y-2.5"></div>
 
-                <!-- История обменов -->
                 <div class="glass-card rounded-2xl p-3.5">
                     <div class="text-xs font-bold text-white mb-2">История обменов</div>
                     <div id="trade-history-list" class="space-y-1.5 text-[11px] text-zinc-400">
@@ -677,8 +664,6 @@
 
             <!-- ВКЛАДКА 4: МАГАЗИН РАМОК И УЛУЧШЕНИЙ + ШАНСЫ -->
             <section id="tab-shop" class="hidden space-y-4 pb-4 tab-enter">
-
-                <!-- Рамки -->
                 <div>
                     <div class="px-1 mb-2 flex items-center justify-between">
                         <div>
@@ -692,7 +677,6 @@
                     <div id="frames-shop-list" class="space-y-2"></div>
                 </div>
 
-                <!-- Улучшения -->
                 <div>
                     <div class="px-1 mb-2">
                         <h2 class="font-display text-xs font-bold text-white uppercase tracking-wide">Улучшения</h2>
@@ -701,7 +685,6 @@
                     <div id="upgrades-list" class="space-y-2"></div>
                 </div>
 
-                <!-- Таблица шансов всех 8 редкостей -->
                 <div class="glass-card rounded-2xl p-3.5">
                     <div class="flex items-center justify-between mb-2">
                         <h3 class="text-xs font-bold text-white">Редкости и шансы (<span id="odds-tier-name" class="text-violet-300">Обычный</span>)</h3>
@@ -713,8 +696,6 @@
 
             <!-- ВКЛАДКА 5: ЗАДАНИЯ (💎) И РЕЙТИНГ ИГРОКОВ -->
             <section id="tab-social" class="hidden space-y-4 pb-4 tab-enter">
-
-                <!-- Переключатель Задания / Рейтинг внутри вкладки -->
                 <div class="grid grid-cols-2 gap-1.5 bg-[#11101c] border border-violet-500/20 p-1 rounded-xl">
                     <button id="subtab-quests-btn" onclick="switchSocialSubtab('quests')" class="tap-btn py-1.5 rounded-lg text-xs font-bold bg-emerald-600/25 text-emerald-200 border border-emerald-400/40">
                         Задания (💎)
@@ -724,10 +705,8 @@
                     </button>
                 </div>
 
-                <!-- Блок заданий за изумруды -->
                 <div id="social-quests-panel" class="space-y-2.5"></div>
 
-                <!-- Блок рейтинга игроков -->
                 <div id="social-rating-panel" class="hidden space-y-3">
                     <div id="podium-top3" class="grid grid-cols-3 gap-1.5 items-end pt-2"></div>
                     <div id="rating-full-list" class="space-y-2"></div>
@@ -773,7 +752,7 @@
             </button>
         </nav>
 
-        <!-- Модальное окно индивидуальной автопродажи по каждой из 8 редкостей -->
+        <!-- Модальные окна -->
         <div id="autosell-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[3px] flex items-center justify-center p-4">
             <div class="modal-card-enter bg-[#131122] rounded-2xl max-w-[375px] w-full p-4 shadow-[0_24px_60px_rgba(0,0,0,0.92)] border border-violet-500/35 max-h-[88vh] flex flex-col">
                 <div class="flex items-center justify-between mb-1">
@@ -804,7 +783,6 @@
             </div>
         </div>
 
-        <!-- Модальное окно защиты редкого / ценного номера -->
         <div id="rare-sell-modal" class="hidden fixed inset-0 z-50 bg-black/78 backdrop-blur-[4px] flex items-center justify-center p-5">
             <div class="modal-card-enter bg-[#131122] rounded-2xl max-w-[355px] w-full p-5 shadow-[0_24px_65px_rgba(0,0,0,0.92)] border border-violet-500/40">
                 <div class="flex items-center justify-between mb-2">
@@ -836,7 +814,6 @@
             </div>
         </div>
 
-        <!-- Модальное окно предпросмотра Canvas-эффектов -->
         <div id="demo-effects-modal" class="hidden fixed inset-0 z-50 bg-black/78 backdrop-blur-[3px] flex items-center justify-center p-5">
             <div class="modal-card-enter bg-[#131122] rounded-2xl max-w-[340px] w-full p-5 shadow-[0_24px_60px_rgba(0,0,0,0.9)] border border-violet-500/35">
                 <div class="flex items-center justify-between">
@@ -863,7 +840,6 @@
             </div>
         </div>
 
-        <!-- Модальное окно сброса прогресса -->
         <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/78 backdrop-blur-[3px] flex items-center justify-center p-5">
             <div class="modal-card-enter bg-[#131122] rounded-2xl max-w-[320px] w-full p-5 shadow-[0_24px_60px_rgba(0,0,0,0.9)] border border-violet-500/30">
                 <h3 class="text-base font-bold text-white">Сбросить прогресс?</h3>
@@ -889,7 +865,6 @@
         // ==========================================
         const PLATE_LETTERS = ['А', 'В', 'Е', 'К', 'М', 'Н', 'О', 'Р', 'С', 'Т', 'У', 'Х'];
 
-        // Разнообразные регионы РФ (включая Москву, МО, СПб, регионы и 3-значные коды)
         const ALL_REGIONS = [
             '77', '97', '99', '177', '197', '199', '777', '797', '799',
             '50', '90', '150', '190', '750',
@@ -900,7 +875,6 @@
 
         const PRESTIGE_REGIONS = ['77', '97', '99', '177', '199', '777', '78', '178', '95', '05'];
 
-        // Ценные и известные серии РФ
         const SPECIAL_SERIES_CATALOG = [
             { code: 'АМР', label: 'Серия АМР' },
             { code: 'ЕКХ', label: 'Серия ЕКХ' },
@@ -926,7 +900,6 @@
             '505', '575', '707', '808', '909', '001', '007', '077'
         ];
 
-        // 8 уровней редкости
         const RARITIES = [
             {
                 id: 'common',
@@ -994,7 +967,6 @@
             }
         ];
 
-        // Рамки/венки с покупкой и бонусами
         const PROFILE_FRAMES = [
             {
                 id: 'none',
@@ -1131,7 +1103,6 @@
             }
         ];
 
-        // Задания на получение Изумрудов (💎)
         const QUESTS_CONFIG = [
             {
                 id: 'spins_50',
@@ -1183,7 +1154,6 @@
             }
         ];
 
-        // Игроки для рейтинга
         const RIVALS_BASE = [
             { id: 'r1', tag: '[VAG]', name: 'aqmalreal', plate: 'АМР777', reg: '777', basePower: 48000000, platesCount: 53, frameClass: 'frame-style-gold-crown', badge: '1' },
             { id: 'r2', tag: '[VAG]', name: 'Алексей', plate: 'ЕКХ001', reg: '97', basePower: 29500000, platesCount: 38, frameClass: 'frame-style-silver-laurel', badge: '2' },
@@ -1260,10 +1230,10 @@
             };
         }
 
-        let state = loadState();
+        let state = null;
         let isSpinning = false;
         let spinIntervalId = null;
-        let spinToken = 0; // Защита асинхронных таймеров крутки/салютов при сбросе
+        let spinToken = 0;
         let pendingRarePlate = null;
         let rareDropsLog = [];
         let customizeMode = 'digit';
@@ -1308,7 +1278,10 @@
             }
         }
 
+        state = loadState();
+
         function saveState() {
+            if (!state) return;
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                 flashSaveBadge();
@@ -1329,12 +1302,12 @@
         }
 
         // ==========================================
-        // 3. ЗВУКИ ИГРЫ (WEB AUDIO API)
+        // 3. ЗВУК ТОЛЬКО КРУТКИ НОМЕРОВ И ЗВУКИ ИГРЫ (WEB AUDIO API)
         // ==========================================
         let audioCtx = null;
 
         function getAudioContext() {
-            if (!state.soundEnabled) return null;
+            if (!state || !state.soundEnabled) return null;
             const AudioContextClass = window.AudioContext || window.webkitAudioContext;
             if (!AudioContextClass) return null;
             if (!audioCtx) {
@@ -1480,22 +1453,21 @@
         }
 
         function getEquippedFrameObj() {
-            const frameId = (typeof state !== 'undefined' && state && state.equippedFrame) ? state.equippedFrame : 'none';
+            const frameId = (state && state.equippedFrame) ? state.equippedFrame : 'none';
             return PROFILE_FRAMES.find(f => f.id === frameId) || PROFILE_FRAMES[0];
         }
 
         function getGarageCapacity() {
-            const capLvl = (typeof state !== 'undefined' && state && state.upgrades && state.upgrades.capacity) ? state.upgrades.capacity : 0;
+            const capLvl = (state && state.upgrades && state.upgrades.capacity) ? state.upgrades.capacity : 0;
             return 16 + capLvl * 4;
         }
 
         function getValuationMultiplier() {
             const frame = getEquippedFrameObj();
-            const valLvl = (typeof state !== 'undefined' && state && state.upgrades && state.upgrades.valuation) ? state.upgrades.valuation : 0;
+            const valLvl = (state && state.upgrades && state.upgrades.valuation) ? state.upgrades.valuation : 0;
             return (1 + valLvl * 0.15) * (1 + (frame.valueBoost || 0));
         }
 
-        // Почасовой доход (₽ в час): база + бонус от гаража + прокачка + бонус рамки
         function getHourlyIncomeRate() {
             const frame = getEquippedFrameObj();
             const garageContribution = state.garage.reduce((sum, item) => sum + (item.passivePerTick || 120) * 45, 0);
@@ -1668,8 +1640,1559 @@
             };
         }
 
-        let state = null;
-        state = loadState();
-        let isSpinning = false;
-        let spinIntervalId = null;
-// ... existing code ... -->
+        // ==========================================
+        // 5. КРУТКА, ДРАМАТИЧНАЯ ПАУЗА И ГАРАЖ
+        // ==========================================
+        function setTier(idx) {
+            if (isSpinning || idx < 0 || idx >= SPIN_TIERS.length) return;
+            state.selectedTier = idx;
+            playSoftNote(587.33, 0.08, 'sine', 0.03);
+            saveState();
+            renderTierButtons();
+            renderOddsTable();
+            updateSpinButtonState();
+        }
+
+        function toggleTurboMode() {
+            if (isSpinning) return;
+            state.turboMode = !state.turboMode;
+            playSoftNote(state.turboMode ? 783.99 : 523.25, 0.09, 'sine', 0.032);
+            saveState();
+            renderTurboButton();
+        }
+
+        function setDramaticCallout(text, tag, highlightClass = 'text-zinc-400') {
+            const textEl = document.getElementById('dramatic-callout-text');
+            const tagEl = document.getElementById('dramatic-callout-tag');
+            if (!textEl || !tagEl) return;
+            textEl.textContent = text;
+            textEl.className = `font-semibold truncate ${highlightClass}`;
+            if (tag) tagEl.textContent = tag;
+        }
+
+        function setVignette(rarityId, active) {
+            const vig = document.getElementById('dramatic-vignette');
+            if (!vig) return;
+            if (!active) {
+                vig.classList.remove('active');
+                vig.style.background = 'none';
+                return;
+            }
+            const gradients = {
+                legendary: 'radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.16), rgba(12, 11, 20, 0.68) 75%)',
+                emerald: 'radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.18), rgba(12, 11, 20, 0.70) 75%)',
+                ruby: 'radial-gradient(circle at 50% 42%, rgba(244, 63, 94, 0.20), rgba(12, 11, 20, 0.74) 75%)',
+                deity: 'radial-gradient(circle at 50% 42%, rgba(232, 121, 249, 0.26), rgba(88, 28, 135, 0.38) 55%, rgba(7, 7, 13, 0.84) 85%)'
+            };
+            vig.style.background = gradients[rarityId] || gradients.legendary;
+            vig.classList.add('active');
+        }
+
+        function handleSpinClick() {
+            if (isSpinning) return;
+            const tier = SPIN_TIERS[state.selectedTier] || SPIN_TIERS[0];
+            if (state.balance < tier.cost) {
+                showToast('Недостаточно средств для выбранного тарифа');
+                return;
+            }
+
+            state.balance -= tier.cost;
+            state.totalSpins += 1;
+            isSpinning = true;
+            const activeToken = ++spinToken;
+            saveState();
+
+            renderBalance();
+            renderStats();
+            updateSpinButtonState();
+            setVignette(null, false);
+
+            const plateCard = document.getElementById('plate-card');
+            const badge = document.getElementById('rarity-badge');
+            const reasonEl = document.getElementById('plate-reason');
+
+            clearPlateRarityClasses(plateCard);
+            plateCard.classList.add('rolling');
+            badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-500/15 text-violet-200 border border-violet-500/30';
+            badge.textContent = 'Подбор комбинации...';
+            reasonEl.textContent = 'Проверка серии и региона';
+            setDramaticCallout('Крутится барабан номеров...', 'ПОИСК', 'text-violet-300');
+
+            const rarityIndex = rollRarityIndex(tier.id);
+            const plate = generatePlateForRarity(rarityIndex);
+            const isLegendaryOrAbove = rarityIndex >= 4;
+
+            const duration = state.turboMode ? (isLegendaryOrAbove ? 560 : 340) : (isLegendaryOrAbove ? 1200 : 900);
+            const tickDelay = state.turboMode ? 48 : 70;
+            const startTime = Date.now();
+
+            spinIntervalId = setInterval(() => {
+                if (activeToken !== spinToken) {
+                    clearInterval(spinIntervalId);
+                    spinIntervalId = null;
+                    return;
+                }
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                const mock = generateRandomRollingPlate();
+                renderPlateFaces(mock);
+                playSpinReelTick(progress);
+
+                if (elapsed >= duration) {
+                    clearInterval(spinIntervalId);
+                    spinIntervalId = null;
+
+                    if (isLegendaryOrAbove) {
+                        runDramaticRevealSequence(plate, activeToken);
+                    } else {
+                        finalizeSpinResult(plate, activeToken);
+                    }
+                }
+            }, tickDelay);
+        }
+
+        function runDramaticRevealSequence(plate, activeToken) {
+            if (activeToken !== spinToken) return;
+            const plateCard = document.getElementById('plate-card');
+            const badge = document.getElementById('rarity-badge');
+            const reasonEl = document.getElementById('plate-reason');
+
+            plateCard.classList.remove('rolling');
+            plateCard.classList.add('anticipation');
+            renderPlateFaces(plate);
+            setVignette(plate.rarityId, true);
+            playAnticipationSound();
+
+            badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/25 text-amber-200 border border-amber-300/60 animate-pulse';
+            badge.textContent = '⚡ ВЫСОКАЯ РЕДКОСТЬ...';
+            reasonEl.textContent = 'Фиксация редкого номера';
+            setDramaticCallout(`ЗАДЕРЖКА! Раскрытие ${plate.rarityName.toUpperCase()}...`, '✦ ДРОП', 'text-amber-200');
+
+            const pauseMs = plate.rarityId === 'deity' ? 1250 : 920;
+
+            setTimeout(() => {
+                if (activeToken !== spinToken) return;
+                plateCard.classList.remove('anticipation');
+                finalizeSpinResult(plate, activeToken);
+            }, pauseMs);
+        }
+
+        function finalizeSpinResult(plate, activeToken) {
+            if (activeToken !== spinToken) return;
+            renderPlateFaces(plate);
+            applyPlateRarityVisuals(plate);
+            triggerSheenAnimation();
+
+            if (plate.rarityIndex >= 2) {
+                state.rareOrAboveCount += 1;
+            }
+            if (plate.price > state.bestDropPrice) {
+                state.bestDropPrice = plate.price;
+            }
+
+            if (plate.rarityIndex >= 2) {
+                state.combo += 1;
+                pushRareDropTicker(plate);
+            } else {
+                state.combo = 0;
+            }
+
+            playDropSound(plate.rarityId);
+
+            const isLegendaryOrAbove = plate.rarityIndex >= 4;
+            if (isLegendaryOrAbove) {
+                triggerCelebration(plate.rarityId, activeToken);
+                pulseAppShell();
+                setVignette(plate.rarityId, true);
+                setDramaticCallout(
+                    `${plate.rarityName.toUpperCase()}: ${plate.mainText} ${plate.region} (${formatRub(plate.price)} ₽)`,
+                    plate.rarityId === 'deity' ? '☀ БОЖЕСТВО' : '★ РЕДЧАЙШИЙ',
+                    'text-amber-200'
+                );
+            } else if (plate.rarityIndex >= 2) {
+                pulseAppShell();
+                setVignette(null, false);
+                setDramaticCallout(
+                    `Выпал ${plate.rarityName} • ${plate.reason}`,
+                    '♦ ЦЕННЫЙ',
+                    'text-sky-300'
+                );
+            } else {
+                setVignette(null, false);
+                setDramaticCallout(
+                    `${plate.rarityName} • ${plate.reason}`,
+                    'ГОСТ',
+                    'text-zinc-400'
+                );
+            }
+
+            const shouldAutoSell = Boolean(state.autoSell[plate.rarityId]);
+            const garageFull = state.garage.length >= getGarageCapacity();
+
+            const finishTurn = () => {
+                if (activeToken !== spinToken) return;
+                setTimeout(() => {
+                    if (activeToken === spinToken) setVignette(null, false);
+                }, 1500);
+
+                if (shouldAutoSell) {
+                    state.balance += plate.price;
+                    spawnFloatingIncome(`+${formatRub(plate.price)} ₽`);
+                    showToast(`Автопродажа (${plate.rarityName}): +${formatRub(plate.price)} ₽`);
+                    isSpinning = false;
+                    saveState();
+                    renderAll();
+                    return;
+                }
+
+                isSpinning = false;
+                openRareModal(plate, garageFull);
+                saveState();
+                renderAll();
+            };
+
+            if (isLegendaryOrAbove) {
+                setTimeout(finishTurn, plate.rarityId === 'deity' ? 1200 : 900);
+            } else {
+                finishTurn();
+            }
+        }
+
+        function openRareModal(plate, isGarageFull) {
+            pendingRarePlate = { plate, isGarageFull };
+            const modal = document.getElementById('rare-sell-modal');
+            const rarity = RARITIES[plate.rarityIndex] || RARITIES[0];
+
+            const badge = document.getElementById('rare-modal-badge');
+            badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${rarity.badgeClass}`;
+            badge.textContent = rarity.name;
+
+            document.getElementById('rare-modal-reason').textContent = plate.reason;
+            document.getElementById('rare-modal-title').textContent = plate.rarityIndex >= 4
+                ? `Триумф! ${rarity.name} номер`
+                : `Выпал ${rarity.name.toLowerCase()} номер!`;
+            document.getElementById('rare-modal-plate-main').textContent = plate.mainText;
+            document.getElementById('rare-modal-plate-reg').textContent = plate.region;
+
+            const keepBtn = document.getElementById('rare-modal-keep-btn');
+            const sellBtn = document.getElementById('rare-modal-sell-btn');
+            const desc = document.getElementById('rare-modal-desc');
+
+            sellBtn.textContent = `Продать • ${formatRub(plate.price)} ₽`;
+
+            if (isGarageFull) {
+                desc.textContent = `Гараж заполнен (${state.garage.length}/${getGarageCapacity()}). Расширьте его или продайте номер за ${formatRub(plate.price)} ₽.`;
+                keepBtn.disabled = true;
+                keepBtn.classList.add('opacity-40', 'cursor-not-allowed');
+            } else {
+                desc.textContent = `Усиливает почасовой доход. Продажа принесёт ${formatRub(plate.price)} ₽.`;
+                keepBtn.disabled = false;
+                keepBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeRareModal() {
+            document.getElementById('rare-sell-modal').classList.add('hidden');
+            pendingRarePlate = null;
+        }
+
+        function handleRareModalKeep() {
+            if (!pendingRarePlate || pendingRarePlate.isGarageFull) return;
+            const { plate } = pendingRarePlate;
+            if (state.garage.length >= getGarageCapacity()) {
+                showToast('Гараж переполнен!');
+                return;
+            }
+            state.garage.unshift(plate);
+            playCoinSound();
+            showToast(`Номер ${plate.mainText} ${plate.region} добавлен в гараж`);
+            closeRareModal();
+            saveState();
+            renderAll();
+        }
+
+        function handleRareModalConfirmSell() {
+            if (!pendingRarePlate) return;
+            const { plate } = pendingRarePlate;
+            state.balance += plate.price;
+            playCoinSound();
+            spawnFloatingIncome(`+${formatRub(plate.price)} ₽`);
+            showToast(`Продано за ${formatRub(plate.price)} ₽`);
+            closeRareModal();
+            saveState();
+            renderAll();
+        }
+
+        function sellGaragePlate(plateId) {
+            const idx = state.garage.findIndex(item => item.id === plateId);
+            if (idx === -1) return;
+            const [removed] = state.garage.splice(idx, 1);
+            state.balance += removed.price;
+            playCoinSound();
+            spawnFloatingIncome(`+${formatRub(removed.price)} ₽`);
+            saveState();
+            renderAll();
+        }
+
+        function sellAllCommons() {
+            const commons = state.garage.filter(item => item.rarityId === 'common');
+            if (commons.length === 0) {
+                showToast('В гараже нет простых номеров');
+                return;
+            }
+            const totalGain = commons.reduce((sum, item) => sum + item.price, 0);
+            state.garage = state.garage.filter(item => item.rarityId !== 'common');
+            state.balance += totalGain;
+            playCoinSound();
+            spawnFloatingIncome(`+${formatRub(totalGain)} ₽`);
+            showToast(`Продано простых номеров (${commons.length}): +${formatRub(totalGain)} ₽`);
+            saveState();
+            renderAll();
+        }
+
+        // ==========================================
+        // 6. ЗАМЕНА ЦИФРЫ / БУКВЫ / РЕГИОНА ЗА ИЗУМРУДЫ (💎)
+        // ==========================================
+        function setCustomizeMode(mode) {
+            customizeMode = mode;
+            ['digit', 'letter', 'region'].forEach(m => {
+                const btn = document.getElementById(`cust-mode-${m}`);
+                const row = document.getElementById(`cust-${m}-row`);
+                if (btn) {
+                    btn.className = m === mode
+                        ? 'tap-btn py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600/30 text-emerald-200 border border-emerald-400/50'
+                        : 'tap-btn py-1.5 rounded-xl text-[11px] font-semibold bg-[#19162b] text-zinc-400 border border-violet-500/20';
+                }
+                if (row) {
+                    row.classList.toggle('hidden', m !== mode);
+                }
+            });
+            syncCustomizerInputs();
+        }
+
+        function populateCustomizerSelects() {
+            const plateSelect = document.getElementById('customizer-plate-select');
+            const letterValSelect = document.getElementById('cust-letter-val');
+            const regionValSelect = document.getElementById('cust-region-val');
+            if (!plateSelect || !letterValSelect || !regionValSelect) return;
+
+            const prevSelected = plateSelect.value;
+            if (state.garage.length === 0) {
+                plateSelect.innerHTML = '<option value="">Сначала добавьте номер в гараж</option>';
+            } else {
+                plateSelect.innerHTML = state.garage.map(p =>
+                    `<option value="${p.id}">${p.mainText} • ${p.region} (${p.rarityName})</option>`
+                ).join('');
+                if (prevSelected && state.garage.some(p => p.id === prevSelected)) {
+                    plateSelect.value = prevSelected;
+                }
+            }
+
+            if (letterValSelect.options.length === 0) {
+                letterValSelect.innerHTML = PLATE_LETTERS.map(l => `<option value="${l}">${l}</option>`).join('');
+            }
+            if (regionValSelect.options.length === 0) {
+                regionValSelect.innerHTML = ALL_REGIONS.map(r => `<option value="${r}">${r}</option>`).join('');
+            }
+        }
+
+        function syncCustomizerInputs() {
+            const plateSelect = document.getElementById('customizer-plate-select');
+            if (!plateSelect) return;
+            const plate = state.garage.find(p => p.id === plateSelect.value);
+            if (!plate) return;
+
+            const dPos = parseInt(document.getElementById('cust-digit-pos').value, 10) || 0;
+            const dValEl = document.getElementById('cust-digit-val');
+            if (dValEl && plate.digits[dPos]) dValEl.value = plate.digits[dPos];
+
+            const lPos = parseInt(document.getElementById('cust-letter-pos').value, 10) || 0;
+            const allLetters = `${plate.l1}${plate.l23}`;
+            const lValEl = document.getElementById('cust-letter-val');
+            if (lValEl && allLetters[lPos]) lValEl.value = allLetters[lPos];
+
+            const rValEl = document.getElementById('cust-region-val');
+            if (rValEl && ALL_REGIONS.includes(plate.region)) rValEl.value = plate.region;
+        }
+
+        function applyPlateCustomization() {
+            if (state.gems < CUSTOMIZE_COST_GEMS) {
+                showToast(`Нужно ${CUSTOMIZE_COST_GEMS} 💎. Получайте их в разделе «Топ и 💎»`);
+                return;
+            }
+            const plateSelect = document.getElementById('customizer-plate-select');
+            const plate = state.garage.find(p => p.id === plateSelect.value);
+            if (!plate) {
+                showToast('Выберите номер из гаража');
+                return;
+            }
+
+            state.gems -= CUSTOMIZE_COST_GEMS;
+            state.customizationsCount += 1;
+
+            if (customizeMode === 'digit') {
+                const pos = parseInt(document.getElementById('cust-digit-pos').value, 10) || 0;
+                const val = document.getElementById('cust-digit-val').value || '7';
+                const chars = plate.digits.split('');
+                chars[pos] = val;
+                plate.digits = chars.join('');
+                plate.reason = `Изменена цифра (${plate.digits}) • Тюнинг`;
+            } else if (customizeMode === 'letter') {
+                const pos = parseInt(document.getElementById('cust-letter-pos').value, 10) || 0;
+                const val = document.getElementById('cust-letter-val').value || 'А';
+                const letters = [plate.l1, plate.l23[0], plate.l23[1]];
+                letters[pos] = val;
+                plate.l1 = letters[0];
+                plate.l23 = `${letters[1]}${letters[2]}`;
+                plate.reason = `Изменена буква (${letters.join('')}) • Тюнинг`;
+            } else {
+                const reg = document.getElementById('cust-region-val').value || '777';
+                plate.region = reg;
+                plate.reason = `Изменён регион на ${reg} • Тюнинг`;
+            }
+
+            plate.mainText = `${plate.l1}${plate.digits}${plate.l23}`;
+            plate.price = Math.round((plate.price * 1.08) / 50) * 50;
+            plate.passivePerTick = Math.max(50, Math.round((plate.price * 0.024) / 5));
+
+            playCoinSound();
+            showToast(`Номер обновлён: ${plate.mainText} ${plate.region}`);
+            saveState();
+            renderAll();
+            syncCustomizerInputs();
+        }
+
+        // ==========================================
+        // 7. ОБМЕН МЕЖДУ ИГРОКАМИ (ТРЕЙД)
+        // ==========================================
+        function generateTradeOffersPool() {
+            const collectors = [
+                { trader: '[VAG] aqmalreal', wantText: 'Любой номер из гаража' },
+                { trader: '[VIP] Марина', wantText: 'Номер с редкой серией или регионом' },
+                { trader: '[MREO] Денис К.', wantText: 'Номер из гаража на обмен' }
+            ];
+            return collectors.map((c, idx) => {
+                const targetRarity = Math.min(6, Math.max(1, idx + 2));
+                const offeredPlate = generatePlateForRarity(targetRarity);
+                return {
+                    offerId: `offer_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+                    trader: c.trader,
+                    wantText: c.wantText,
+                    offeredPlate
+                };
+            });
+        }
+
+        function refreshTradeOffers() {
+            state.tradeOffers = generateTradeOffersPool();
+            playSoftNote(587.33, 0.1, 'sine', 0.03);
+            showToast('Список предложений игроков обновлён');
+            saveState();
+            renderTradeTab();
+        }
+
+        function executeTradeWithOffer(offerId) {
+            const offerIdx = state.tradeOffers.findIndex(o => o.offerId === offerId);
+            if (offerIdx === -1) return;
+            const offer = state.tradeOffers[offerIdx];
+
+            const mySelect = document.getElementById('trade-my-plate-select');
+            const myPlateId = mySelect ? mySelect.value : '';
+            const myIdx = state.garage.findIndex(p => p.id === myPlateId);
+            if (myIdx === -1) {
+                showToast('Выберите свой номер из гаража для обмена');
+                return;
+            }
+
+            const [givenPlate] = state.garage.splice(myIdx, 1);
+            state.garage.unshift(offer.offeredPlate);
+            state.tradesCompleted += 1;
+            state.gems += 1;
+
+            state.tradeHistory.unshift({
+                id: `th_${Date.now()}`,
+                summary: `${offer.trader}: отдали ${givenPlate.mainText} ${givenPlate.region} → получили ${offer.offeredPlate.mainText} ${offer.offeredPlate.region} (+1 💎)`
+            });
+            if (state.tradeHistory.length > 8) state.tradeHistory.pop();
+
+            state.tradeOffers.splice(offerIdx, 1);
+            if (state.tradeOffers.length === 0) {
+                state.tradeOffers = generateTradeOffersPool();
+            }
+
+            playCoinSound();
+            showToast(`Обмен с ${offer.trader} завершён! +1 💎`);
+            saveState();
+            renderAll();
+        }
+
+        function createPlayerTradeOffer() {
+            const mySelect = document.getElementById('trade-my-plate-select');
+            const myPlateId = mySelect ? mySelect.value : '';
+            const myPlate = state.garage.find(p => p.id === myPlateId);
+            if (!myPlate) {
+                showToast('В гараже нет номера для предложения');
+                return;
+            }
+            const bonusValue = Math.round((myPlate.price * 1.12) / 50) * 50;
+            const counterPlate = buildPlateObj({
+                l1: myPlate.l1,
+                l2: myPlate.l23[0],
+                l3: myPlate.l23[1],
+                digits: myPlate.digits,
+                region: pickRandom(PRESTIGE_REGIONS),
+                rarityIndex: Math.min(7, myPlate.rarityIndex + (Math.random() < 0.45 ? 1 : 0)),
+                reason: `Встречный оффер за ${myPlate.mainText}`,
+                customPrice: bonusValue
+            });
+
+            state.tradeOffers.unshift({
+                offerId: `offer_self_${Date.now()}`,
+                trader: `${state.clanTag} ${state.playerName} (Локальный рынок)`,
+                wantText: `Ваш номер ${myPlate.mainText} ${myPlate.region}`,
+                offeredPlate: counterPlate
+            });
+
+            playCoinSound();
+            showToast(`Оффер за ${myPlate.mainText} добавлен в список обменов`);
+            saveState();
+            renderTradeTab();
+        }
+
+        function renderTradeTab() {
+            const mySelect = document.getElementById('trade-my-plate-select');
+            const offersList = document.getElementById('trade-offers-list');
+            const historyList = document.getElementById('trade-history-list');
+
+            if (mySelect) {
+                const prev = mySelect.value;
+                if (state.garage.length === 0) {
+                    mySelect.innerHTML = '<option value="">Гараж пуст</option>';
+                } else {
+                    mySelect.innerHTML = state.garage.map(p =>
+                        `<option value="${p.id}">${p.mainText} ${p.region} • ${formatRub(p.price)} ₽</option>`
+                    ).join('');
+                    if (prev && state.garage.some(p => p.id === prev)) mySelect.value = prev;
+                }
+            }
+
+            if (offersList) {
+                offersList.innerHTML = state.tradeOffers.map(o => {
+                    const r = RARITIES[o.offeredPlate.rarityIndex] || RARITIES[0];
+                    return `
+                        <div class="glass-card rounded-2xl p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-violet-200 truncate">${o.trader}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${r.badgeClass}">${r.name}</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-[#121020] rounded-xl px-3 py-2 border border-violet-500/15">
+                                <div>
+                                    <div class="plate-font text-lg font-bold text-white">${o.offeredPlate.mainText} <span class="text-sm text-violet-300">${o.offeredPlate.region}</span></div>
+                                    <div class="text-[10px] text-zinc-400">Оценка: ${formatRub(o.offeredPlate.price)} ₽ • ${o.wantText}</div>
+                                </div>
+                                <button onclick="executeTradeWithOffer('${o.offerId}')" class="tap-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-500 shrink-0">
+                                    Обменять
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (historyList) {
+                if (state.tradeHistory.length === 0) {
+                    historyList.innerHTML = '<div class="text-zinc-500">Обменов пока не было</div>';
+                } else {
+                    historyList.innerHTML = state.tradeHistory.map(h =>
+                        `<div class="py-1 border-b border-violet-500/10 last:border-none text-zinc-300">${h.summary}</div>`
+                    ).join('');
+                }
+            }
+        }
+
+        // ==========================================
+        // 8. ПОЧАСОВОЙ ДОХОД (РУЧНОЙ СБОР), РАМКИ, ЗАДАНИЯ И РЕЙТИНГ
+        // ==========================================
+        function updateHourlyAccrual(deltaSeconds) {
+            if (!state || deltaSeconds <= 0) return;
+            const ratePerHour = getHourlyIncomeRate();
+            const earned = (ratePerHour / 3600) * deltaSeconds;
+            state.hourlyAccrued += earned;
+        }
+
+        function claimHourlyIncome() {
+            const amount = Math.floor(state.hourlyAccrued);
+            if (amount <= 0) {
+                showToast('Почасовой доход ещё копится — подождите пару секунд');
+                return;
+            }
+            state.hourlyAccrued = Math.max(0, state.hourlyAccrued - amount);
+            state.balance += amount;
+            playCoinSound();
+            spawnFloatingIncome(`+${formatRub(amount)} ₽`);
+            showToast(`Забрано из почасового дохода: +${formatRub(amount)} ₽`);
+            saveState();
+            renderBalance();
+            updateSpinButtonState();
+            renderShopAndUpgrades();
+        }
+
+        function buyOrEquipFrame(frameId) {
+            const frame = PROFILE_FRAMES.find(f => f.id === frameId);
+            if (!frame) return;
+
+            if (state.ownedFrames.includes(frameId)) {
+                equipFrame(frameId);
+                return;
+            }
+            if (state.balance < frame.price) {
+                showToast('Недостаточно рублей для покупки рамки');
+                return;
+            }
+
+            state.balance -= frame.price;
+            state.ownedFrames.push(frameId);
+            state.equippedFrame = frameId;
+            playCoinSound();
+            showToast(`Куплена и надета рамка «${frame.name}»`);
+            saveState();
+            renderAll();
+        }
+
+        function equipFrame(frameId) {
+            if (!state.ownedFrames.includes(frameId)) return;
+            const frame = PROFILE_FRAMES.find(f => f.id === frameId) || PROFILE_FRAMES[0];
+            state.equippedFrame = frame.id;
+            playSoftNote(659.25, 0.12, 'sine', 0.035);
+            showToast(frame.id === 'none' ? 'Рамка снята' : `Надета рамка «${frame.name}»`);
+            saveState();
+            renderAll();
+        }
+
+        function claimQuestReward(questId) {
+            const q = QUESTS_CONFIG.find(item => item.id === questId);
+            if (!q) return;
+            if (state.claimedQuests.includes(questId)) return;
+            const currentVal = Number(state[q.statKey] || 0);
+            if (currentVal < q.target) return;
+
+            state.claimedQuests.push(questId);
+            state.gems += q.rewardGems;
+            playCoinSound();
+            showToast(`Задание выполнено! Получено +${q.rewardGems} 💎`);
+            saveState();
+            renderAll();
+        }
+
+        function switchSocialSubtab(sub) {
+            socialSubtab = sub;
+            const qBtn = document.getElementById('subtab-quests-btn');
+            const rBtn = document.getElementById('subtab-rating-btn');
+            const qPanel = document.getElementById('social-quests-panel');
+            const rPanel = document.getElementById('social-rating-panel');
+
+            if (qBtn) {
+                qBtn.className = sub === 'quests'
+                    ? 'tap-btn py-1.5 rounded-lg text-xs font-bold bg-emerald-600/25 text-emerald-200 border border-emerald-400/40'
+                    : 'tap-btn py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200';
+            }
+            if (rBtn) {
+                rBtn.className = sub === 'rating'
+                    ? 'tap-btn py-1.5 rounded-lg text-xs font-bold bg-violet-600/25 text-violet-200 border border-violet-400/40'
+                    : 'tap-btn py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200';
+            }
+            if (qPanel) qPanel.classList.toggle('hidden', sub !== 'quests');
+            if (rPanel) rPanel.classList.toggle('hidden', sub !== 'rating');
+
+            if (sub === 'quests') renderQuestsList();
+            if (sub === 'rating') renderRatingBoard();
+        }
+
+        function renderQuestsList() {
+            const container = document.getElementById('social-quests-panel');
+            if (!container) return;
+
+            container.innerHTML = QUESTS_CONFIG.map(q => {
+                const current = Number(state[q.statKey] || 0);
+                const done = current >= q.target;
+                const claimed = state.claimedQuests.includes(q.id);
+                const pct = Math.min(100, Math.round((current / q.target) * 100));
+
+                let actionBtn = '';
+                if (claimed) {
+                    actionBtn = `<span class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold bg-zinc-800 text-zinc-400 border border-zinc-700 shrink-0">Получено</span>`;
+                } else if (done) {
+                    actionBtn = `<button onclick="claimQuestReward('${q.id}')" class="tap-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 shadow-[0_4px_14px_rgba(16,185,129,0.35)] shrink-0">+${q.rewardGems} 💎</button>`;
+                } else {
+                    actionBtn = `<span class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 mono-num shrink-0">+${q.rewardGems} 💎</span>`;
+                }
+
+                return `
+                    <div class="glass-card rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white truncate">${q.title}</div>
+                                <div class="text-[11px] text-zinc-400 truncate">${q.desc}</div>
+                            </div>
+                            ${actionBtn}
+                        </div>
+                        <div class="flex items-center justify-between text-[10px] text-zinc-400 mono-num">
+                            <span>Прогресс: ${Math.min(current, q.target)} / ${q.target}</span>
+                            <span>${pct}%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-zinc-800/90 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 rounded-full" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getPlayerRatingScore() {
+            const garageVal = state.garage.reduce((s, p) => s + (p.price || 0), 0);
+            return state.balance + garageVal + state.gems * 150000;
+        }
+
+        function renderRatingBoard() {
+            const podiumEl = document.getElementById('podium-top3');
+            const listEl = document.getElementById('rating-full-list');
+            if (!podiumEl || !listEl) return;
+
+            const eqFrame = getEquippedFrameObj();
+            const meEntry = {
+                id: 'me',
+                isMe: true,
+                tag: state.clanTag,
+                name: state.playerName,
+                plate: state.garage[0] ? state.garage[0].mainText : 'RUS777',
+                reg: state.garage[0] ? state.garage[0].region : '777',
+                score: getPlayerRatingScore(),
+                platesCount: state.garage.length,
+                frameClass: eqFrame.ringClass
+            };
+
+            const allEntries = [
+                ...RIVALS_BASE.map(r => ({
+                    ...r,
+                    isMe: false,
+                    score: r.basePower
+                })),
+                meEntry
+            ].sort((a, b) => b.score - a.score);
+
+            const orderTop3 = [allEntries[1], allEntries[0], allEntries[2]].filter(Boolean);
+            const heights = ['h-28', 'h-32', 'h-24'];
+            podiumEl.innerHTML = orderTop3.map((entry, idx) => {
+                const rank = allEntries.findIndex(x => x.id === entry.id) + 1;
+                const crown = rank === 1 ? '👑' : rank === 2 ? '🥈' : '🥉';
+                return `
+                    <div class="glass-card rounded-2xl p-2 flex flex-col items-center justify-end text-center ${heights[idx] || 'h-24'} ${entry.isMe ? 'border-violet-400/60' : ''}">
+                        <div class="text-sm mb-0.5">${crown}</div>
+                        <div class="avatar-frame-ring ${entry.frameClass} w-10 h-10 bg-[#19162b] text-[10px] font-extrabold text-white mb-1">
+                            #${rank}
+                        </div>
+                        <div class="text-[10px] font-bold text-white truncate w-full">
+                            <span class="text-violet-300">${entry.tag}</span> ${entry.name}
+                        </div>
+                        <div class="plate-font text-xs font-bold bg-white text-[#141416] px-1.5 rounded mt-0.5">
+                            ${entry.plate} <span class="text-[10px]">${entry.reg}</span>
+                        </div>
+                        <div class="text-[10px] font-bold text-amber-300 mono-num mt-0.5 truncate w-full">${formatRub(entry.score)} ₽</div>
+                    </div>
+                `;
+            }).join('');
+
+            listEl.innerHTML = allEntries.map((entry, idx) => {
+                const rank = idx + 1;
+                return `
+                    <div class="glass-card rounded-2xl p-2.5 flex items-center justify-between gap-2 ${entry.isMe ? 'border-violet-400/60 bg-violet-950/25' : ''}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-6 text-center font-display text-xs font-extrabold ${rank <= 3 ? 'text-amber-300' : 'text-zinc-400'} mono-num">#${rank}</span>
+                            <div class="avatar-frame-ring ${entry.frameClass} w-8 h-8 bg-[#181529] text-[10px] font-bold text-zinc-200 shrink-0">
+                                ${entry.name.slice(0, 2).toUpperCase()}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white truncate">
+                                    <span class="text-violet-300">${entry.tag}</span> ${entry.name}
+                                    ${entry.isMe ? '<span class="ml-1 px-1.5 py-0.2 rounded bg-violet-500/25 text-violet-200 text-[9px]">ВЫ</span>' : ''}
+                                </div>
+                                <div class="text-[10px] text-zinc-400 mono-num">
+                                    ${entry.plate} ${entry.reg} • Номеров: ${entry.platesCount}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-xs font-extrabold text-white mono-num">${formatRub(entry.score)} ₽</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 9. ВКЛАДКИ, РЕНДЕР И ВИЗУАЛЬНЫЕ ЭФФЕКТЫ
+        // ==========================================
+        function switchTab(tabName) {
+            ['spin', 'garage', 'trade', 'shop', 'social'].forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const nav = document.getElementById(`nav-${t}`);
+                if (sec) sec.classList.toggle('hidden', t !== tabName);
+                if (nav) {
+                    if (t === tabName) {
+                        nav.className = 'tap-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 bg-violet-600/22 text-violet-100 border border-violet-500/40';
+                    } else {
+                        nav.className = 'tap-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-400 hover:text-zinc-200 border border-transparent';
+                    }
+                }
+            });
+
+            if (tabName === 'garage') {
+                renderGarage();
+                populateCustomizerSelects();
+                syncCustomizerInputs();
+            } else if (tabName === 'trade') {
+                renderTradeTab();
+            } else if (tabName === 'shop') {
+                renderShopAndUpgrades();
+            } else if (tabName === 'social') {
+                switchSocialSubtab(socialSubtab);
+            }
+        }
+
+        function clearPlateRarityClasses(el) {
+            if (!el) return;
+            el.classList.remove('rolling', 'anticipation', 'drop-pop', 'rare', 'epic', 'legendary', 'emerald', 'ruby', 'deity');
+        }
+
+        function renderPlateFaces(data) {
+            document.getElementById('plate-l1').textContent = data.l1 || 'Е';
+            document.getElementById('plate-digits').textContent = data.digits || '575';
+            document.getElementById('plate-l23').textContent = data.l23 || 'АВ';
+            document.getElementById('plate-region').textContent = data.region || '777';
+        }
+
+        function applyPlateRarityVisuals(plate) {
+            const plateCard = document.getElementById('plate-card');
+            const badge = document.getElementById('rarity-badge');
+            const reasonEl = document.getElementById('plate-reason');
+            const rarity = RARITIES[plate.rarityIndex] || RARITIES[0];
+
+            clearPlateRarityClasses(plateCard);
+            plateCard.classList.add('drop-pop');
+            if (['rare', 'epic', 'legendary', 'emerald', 'ruby', 'deity'].includes(plate.rarityId)) {
+                plateCard.classList.add(plate.rarityId);
+            }
+
+            badge.className = `inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${rarity.badgeClass}`;
+            badge.textContent = `${rarity.name} • ${formatRub(plate.price)} ₽`;
+            reasonEl.textContent = plate.reason;
+        }
+
+        function triggerSheenAnimation() {
+            const sheen = document.getElementById('plate-sheen');
+            if (!sheen) return;
+            sheen.classList.remove('animate');
+            void sheen.offsetWidth;
+            sheen.classList.add('animate');
+        }
+
+        function pulseAppShell() {
+            const shell = document.getElementById('app-shell');
+            if (!shell) return;
+            shell.classList.remove('shell-drop-pulse');
+            void shell.offsetWidth;
+            shell.classList.add('shell-drop-pulse');
+        }
+
+        function pushRareDropTicker(plate) {
+            rareDropsLog.unshift(plate);
+            if (rareDropsLog.length > 12) rareDropsLog.pop();
+            renderRareDropsTicker();
+        }
+
+        function renderRareDropsTicker() {
+            const container = document.getElementById('rare-drops-ticker');
+            const countEl = document.getElementById('rare-log-count');
+            if (!container || !countEl) return;
+            countEl.textContent = String(rareDropsLog.length);
+            if (rareDropsLog.length === 0) {
+                container.innerHTML = '<span class="italic text-[11px] text-zinc-500">Пока пусто — крутите слот</span>';
+                return;
+            }
+            container.innerHTML = rareDropsLog.map(item => {
+                const r = RARITIES[item.rarityIndex] || RARITIES[0];
+                return `<span class="px-2 py-0.5 rounded-md text-[10px] plate-font font-bold shrink-0 ${r.badgeClass}">${item.mainText} ${item.region}</span>`;
+            }).join('');
+        }
+
+        function spawnFloatingIncome(text) {
+            const container = document.getElementById('floating-container');
+            if (!container) return;
+            const el = document.createElement('div');
+            el.className = 'float-income text-xs font-extrabold text-emerald-300 drop-shadow-[0_2px_8px_rgba(16,185,129,0.5)]';
+            el.textContent = text;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 1050);
+        }
+
+        function showToast(msg) {
+            const banner = document.getElementById('toast-banner');
+            const textEl = document.getElementById('toast-text');
+            if (!banner || !textEl) return;
+            textEl.textContent = msg;
+            banner.classList.remove('hidden');
+            if (toastTimeoutId) clearTimeout(toastTimeoutId);
+            toastTimeoutId = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 2900);
+        }
+
+        function hideToast() {
+            const banner = document.getElementById('toast-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function renderHeaderProfileAndCurrencies() {
+            const frame = getEquippedFrameObj();
+            const ring = document.getElementById('header-avatar-ring');
+            const frameCaption = document.getElementById('header-frame-caption');
+            const equippedLabel = document.getElementById('equipped-frame-label');
+
+            if (ring) {
+                PROFILE_FRAMES.forEach(f => ring.classList.remove(f.ringClass));
+                ring.classList.add(frame.ringClass);
+            }
+            if (frameCaption) frameCaption.textContent = `Рамка: ${frame.name}`;
+            if (equippedLabel) equippedLabel.textContent = `Рамка: ${frame.name}`;
+        }
+
+        function renderBalance() {
+            document.getElementById('balance-display').textContent = formatRub(state.balance);
+            document.getElementById('gems-display').textContent = formatRub(state.gems);
+
+            const ratePerHour = getHourlyIncomeRate();
+            const accruedFloor = Math.floor(state.hourlyAccrued);
+            document.getElementById('hourly-rate-display').textContent = `${formatRub(ratePerHour)} ₽/ч`;
+            document.getElementById('hourly-accrued-display').textContent = `${formatRub(accruedFloor)} ₽`;
+
+            const claimBtn = document.getElementById('claim-hourly-btn');
+            if (claimBtn) {
+                claimBtn.disabled = accruedFloor <= 0;
+            }
+
+            const rescueBar = document.getElementById('rescue-bar');
+            if (rescueBar) {
+                const showRescue = state.balance < 1200 && state.garage.length === 0 && !isSpinning;
+                rescueBar.classList.toggle('hidden', !showRescue);
+            }
+        }
+
+        function renderTierButtons() {
+            SPIN_TIERS.forEach((t, idx) => {
+                const btn = document.getElementById(`tier-btn-${idx}`);
+                if (!btn) return;
+                if (idx === state.selectedTier) {
+                    btn.className = 'tap-btn tier-btn py-1.5 px-1.5 rounded-lg text-[11px] font-semibold bg-violet-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'tap-btn tier-btn py-1.5 px-1.5 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-zinc-200';
+                }
+            });
+        }
+
+        function renderTurboButton() {
+            const btn = document.getElementById('turbo-toggle-btn');
+            if (!btn) return;
+            if (state.turboMode) {
+                btn.textContent = 'Турбо ⚡';
+                btn.className = 'tap-btn px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border shrink-0 bg-violet-600/30 text-violet-200 border-violet-400/50';
+            } else {
+                btn.textContent = 'Обычно';
+                btn.className = 'tap-btn px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border shrink-0 bg-[#191529] text-zinc-400 border-violet-500/20';
+            }
+        }
+
+        function updateSpinButtonState() {
+            const tier = SPIN_TIERS[state.selectedTier] || SPIN_TIERS[0];
+            const btn = document.getElementById('spin-button');
+            const label = document.getElementById('spin-btn-label');
+            const costEl = document.getElementById('spin-btn-cost');
+            if (!btn || !label || !costEl) return;
+
+            costEl.textContent = `${formatRub(tier.cost)} ₽`;
+            if (isSpinning) {
+                label.textContent = 'Выдача номера...';
+                btn.disabled = true;
+                btn.classList.add('opacity-75', 'cursor-not-allowed');
+            } else if (state.balance < tier.cost) {
+                label.textContent = 'Не хватает средств';
+                btn.disabled = true;
+                btn.classList.add('opacity-60', 'cursor-not-allowed');
+            } else {
+                label.textContent = 'Крутить номер';
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'opacity-60', 'cursor-not-allowed');
+            }
+        }
+
+        function renderStats() {
+            document.getElementById('stat-spins').textContent = formatRub(state.totalSpins);
+            document.getElementById('stat-rare-plus').textContent = formatRub(state.rareOrAboveCount);
+            document.getElementById('stat-best').textContent = `${formatRub(state.bestDropPrice)} ₽`;
+
+            const comboPill = document.getElementById('combo-pill');
+            if (comboPill) {
+                if (state.combo >= 2) {
+                    comboPill.textContent = `COMBO x${state.combo}`;
+                    comboPill.classList.remove('hidden');
+                } else {
+                    comboPill.classList.add('hidden');
+                }
+            }
+        }
+
+        function renderGarage() {
+            const listEl = document.getElementById('garage-list');
+            const countEl = document.getElementById('garage-count');
+            const capEl = document.getElementById('garage-cap');
+            if (!listEl || !countEl || !capEl) return;
+
+            const cap = getGarageCapacity();
+            countEl.textContent = String(state.garage.length);
+            capEl.textContent = String(cap);
+
+            if (state.garage.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-[#11101c]/75 border border-dashed border-violet-500/20 rounded-2xl p-6 text-center">
+                        <p class="text-xs font-medium text-zinc-300">Гараж пока пуст</p>
+                        <p class="text-[11px] text-zinc-500 mt-1">Оставьте номера из рулетки или обмена, чтобы увеличивать почасовой доход.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = state.garage.map((item) => {
+                const rarity = RARITIES[item.rarityIndex] || RARITIES[0];
+                return `
+                    <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="plate-font text-base font-bold bg-white text-[#141416] px-2 py-0.5 rounded border border-[#141416]">
+                                    ${item.mainText} <span class="text-xs">${item.region}</span>
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${rarity.badgeClass}">${rarity.name}</span>
+                            </div>
+                            <div class="text-[11px] text-zinc-400 mt-1 truncate">
+                                ${item.reason}
+                            </div>
+                        </div>
+                        <button onclick="sellGaragePlate('${item.id}')" class="tap-btn px-3 py-2 rounded-xl text-[11px] font-bold bg-[#1c1730] text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/15 shrink-0 mono-num">
+                            ${formatRub(item.price)} ₽
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderFramesShop() {
+            const container = document.getElementById('frames-shop-list');
+            if (!container) return;
+
+            container.innerHTML = PROFILE_FRAMES.map((frame) => {
+                const owned = state.ownedFrames.includes(frame.id);
+                const equipped = state.equippedFrame === frame.id;
+                const canAfford = state.balance >= frame.price;
+
+                let btnHtml = '';
+                if (equipped) {
+                    btnHtml = `<span class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 shrink-0">НАДЕТА</span>`;
+                } else if (owned) {
+                    btnHtml = `<button onclick="buyOrEquipFrame('${frame.id}')" class="tap-btn px-3 py-1.5 rounded-xl text-[10px] font-bold bg-violet-600/30 text-violet-100 border border-violet-400/40 hover:bg-violet-600/50 shrink-0">Надеть</button>`;
+                } else {
+                    btnHtml = `<button onclick="buyOrEquipFrame('${frame.id}')" ${!canAfford ? 'disabled' : ''} class="tap-btn px-3 py-1.5 rounded-xl text-[10px] font-bold mono-num shrink-0 ${canAfford ? 'bg-violet-600 text-white hover:bg-violet-500 shadow-[0_4px_12px_rgba(124,58,237,0.3)]' : 'bg-[#1a162b] text-zinc-500 border border-violet-500/15 opacity-60 cursor-not-allowed'}">${formatRub(frame.price)} ₽</button>`;
+                }
+
+                return `
+                    <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-3 ${equipped ? 'border-violet-400/50' : ''}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="avatar-frame-ring ${frame.ringClass} w-10 h-10 bg-[#181529] text-sm shrink-0">
+                                <span>${frame.crestIcon}</span>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white truncate">${frame.name}</div>
+                                <div class="text-[10px] text-violet-200/90 font-medium truncate">${frame.bonusText}</div>
+                            </div>
+                        </div>
+                        ${btnHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getUpgradeCost(upg) {
+            const lvl = state.upgrades[upg.id] || 0;
+            return Math.round((upg.baseCost * Math.pow(upg.costMult, lvl)) / 100) * 100;
+        }
+
+        function buyUpgrade(upgradeId) {
+            const upg = UPGRADES_CONFIG.find(u => u.id === upgradeId);
+            if (!upg) return;
+            const lvl = state.upgrades[upgradeId] || 0;
+            if (lvl >= upg.maxLevel) {
+                showToast('Достигнут максимальный уровень');
+                return;
+            }
+            const cost = getUpgradeCost(upg);
+            if (state.balance < cost) {
+                showToast('Недостаточно средств для улучшения');
+                return;
+            }
+            state.balance -= cost;
+            state.upgrades[upgradeId] = lvl + 1;
+            playCoinSound();
+            showToast(`Улучшено: ${upg.title} (Ур. ${state.upgrades[upgradeId]})`);
+            saveState();
+            renderAll();
+        }
+
+        function renderUpgrades() {
+            const container = document.getElementById('upgrades-list');
+            if (!container) return;
+
+            container.innerHTML = UPGRADES_CONFIG.map((upg) => {
+                const lvl = state.upgrades[upg.id] || 0;
+                const isMax = lvl >= upg.maxLevel;
+                const cost = getUpgradeCost(upg);
+                const canAfford = !isMax && state.balance >= cost;
+
+                return `
+                    <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-white">${upg.title}</span>
+                                <span class="text-[10px] mono-num px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/25">
+                                    Ур. ${lvl}/${upg.maxLevel}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-zinc-400 mt-0.5 leading-snug">${upg.desc}</p>
+                        </div>
+                        <button onclick="buyUpgrade('${upg.id}')" ${isMax || !canAfford ? 'disabled' : ''} class="tap-btn px-3 py-2 rounded-xl text-[11px] font-bold mono-num shrink-0 ${isMax ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed' : canAfford ? 'bg-violet-600 text-white hover:bg-violet-500 shadow-[0_4px_14px_rgba(124,58,237,0.3)]' : 'bg-[#1a162b] text-zinc-500 border border-violet-500/15 opacity-60 cursor-not-allowed'}">
+                            ${isMax ? 'МАКС' : `${formatRub(cost)} ₽`}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderOddsTable() {
+            const tableEl = document.getElementById('rarity-table');
+            const tierNameEl = document.getElementById('odds-tier-name');
+            if (!tableEl || !tierNameEl) return;
+
+            const tier = SPIN_TIERS[state.selectedTier] || SPIN_TIERS[0];
+            tierNameEl.textContent = tier.name;
+            const dist = getAdjustedWeights(tier.id);
+
+            tableEl.innerHTML = RARITIES.map((r, idx) => {
+                const pct = dist[idx] ? dist[idx].percent : 0;
+                const formattedPct = pct >= 1 ? `${pct.toFixed(1)}%` : pct >= 0.01 ? `${pct.toFixed(2)}%` : '<0.01%';
+                return `
+                    <div class="flex items-center justify-between text-[11px] py-1 px-2 rounded-lg bg-[#161326]/85">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${r.badgeClass}">${r.name}</span>
+                            <span class="text-[10px] text-zinc-400 truncate mono-num">${formatRub(r.minPrice)}–${formatRub(r.maxPrice)} ₽</span>
+                        </div>
+                        <span class="mono-num font-bold text-violet-200 shrink-0">${formattedPct}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderShopAndUpgrades() {
+            renderFramesShop();
+            renderUpgrades();
+            renderOddsTable();
+        }
+
+        function claimBailout() {
+            if (state.balance >= 1200 || state.garage.length > 0) return;
+            state.balance += 10000;
+            playCoinSound();
+            spawnFloatingIncome('+10 000 ₽');
+            showToast('Получен стартовый грант МРЭО: +10 000 ₽');
+            saveState();
+            renderAll();
+        }
+
+        function claimEnergyImpulse() {
+            const now = Date.now();
+            const elapsed = now - (state.lastImpulseAt || 0);
+            if (elapsed < IMPULSE_COOLDOWN_MS) {
+                const leftSec = Math.ceil((IMPULSE_COOLDOWN_MS - elapsed) / 1000);
+                showToast(`Энерго-импульс будет готов через ${leftSec} сек`);
+                return;
+            }
+            state.lastImpulseAt = now;
+            state.balance += IMPULSE_REWARD;
+            playCoinSound();
+            spawnFloatingIncome(`+${formatRub(IMPULSE_REWARD)} ₽`);
+            showToast(`Энерго-импульс МРЭО: +${formatRub(IMPULSE_REWARD)} ₽`);
+            saveState();
+            renderBalance();
+            updateImpulseButton();
+        }
+
+        function updateImpulseButton() {
+            const btn = document.getElementById('impulse-btn');
+            const status = document.getElementById('impulse-status');
+            if (!btn || !status) return;
+            const now = Date.now();
+            const elapsed = now - (state.lastImpulseAt || 0);
+            if (elapsed >= IMPULSE_COOLDOWN_MS) {
+                status.textContent = `+${formatRub(IMPULSE_REWARD)} ₽`;
+                status.className = 'mono-num font-bold text-emerald-300';
+                btn.classList.remove('opacity-65');
+            } else {
+                const leftSec = Math.ceil((IMPULSE_COOLDOWN_MS - elapsed) / 1000);
+                status.textContent = `${leftSec}с`;
+                status.className = 'mono-num font-semibold text-zinc-400';
+                btn.classList.add('opacity-65');
+            }
+        }
+
+        function openAutoSellModal() {
+            renderAutoSellList();
+            document.getElementById('autosell-modal').classList.remove('hidden');
+        }
+
+        function closeAutoSellModal() {
+            document.getElementById('autosell-modal').classList.add('hidden');
+            renderAutoSellSummary();
+        }
+
+        function toggleRarityAutoSell(rarityId) {
+            state.autoSell[rarityId] = !state.autoSell[rarityId];
+            saveState();
+            renderAutoSellList();
+            renderAutoSellSummary();
+        }
+
+        function applyAutoSellPreset(preset) {
+            RARITIES.forEach((r, idx) => {
+                if (preset === 'trash') {
+                    state.autoSell[r.id] = idx === 0;
+                } else if (preset === 'up_to_rare') {
+                    state.autoSell[r.id] = idx <= 2;
+                } else {
+                    state.autoSell[r.id] = false;
+                }
+            });
+            saveState();
+            renderAutoSellList();
+            renderAutoSellSummary();
+        }
+
+        function renderAutoSellList() {
+            const container = document.getElementById('autosell-rarity-list');
+            if (!container) return;
+            container.innerHTML = RARITIES.map((r) => {
+                const enabled = Boolean(state.autoSell[r.id]);
+                return `
+                    <div class="flex items-center justify-between bg-[#18152a] rounded-xl px-3 py-2 border border-violet-500/15">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${r.badgeClass}">${r.name}</span>
+                            <span class="text-[10px] text-zinc-400 truncate mono-num">${formatRub(r.minPrice)}–${formatRub(r.maxPrice)} ₽</span>
+                        </div>
+                        <button onclick="toggleRarityAutoSell('${r.id}')" class="tap-btn px-2.5 py-1 rounded-lg text-[10px] font-bold ${enabled ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-zinc-800 text-zinc-400 border border-zinc-700'}">
+                            ${enabled ? 'АВТО' : 'ВРУЧНУЮ'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAutoSellSummary() {
+            const summaryEl = document.getElementById('autosell-summary');
+            if (!summaryEl) return;
+            const activeNames = RARITIES.filter(r => state.autoSell[r.id]).map(r => r.name);
+            if (activeNames.length === 0) {
+                summaryEl.textContent = 'Автопродажа: выкл (все в выбор)';
+            } else if (activeNames.length === RARITIES.length) {
+                summaryEl.textContent = 'Автопродажа: все редкости';
+            } else {
+                summaryEl.textContent = `Автопродажа: ${activeNames.slice(0, 2).join(', ')}${activeNames.length > 2 ? ` +${activeNames.length - 2}` : ''}`;
+            }
+        }
+
+        function openDemoEffectsModal() {
+            document.getElementById('demo-effects-modal').classList.remove('hidden');
+        }
+
+        function closeDemoEffectsModal() {
+            document.getElementById('demo-effects-modal').classList.add('hidden');
+        }
+
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmReset() {
+            spinToken += 1;
+            if (spinIntervalId) {
+                clearInterval(spinIntervalId);
+                spinIntervalId = null;
+            }
+            isSpinning = false;
+            pendingRarePlate = null;
+            rareDropsLog = [];
+            particles = [];
+            shockwaves = [];
+            celebMode = null;
+            celebEndTime = 0;
+            celebCtx.clearRect(0, 0, celebCanvas.width, celebCanvas.height);
+            setVignette(null, false);
+            state = createInitialState();
+            state.tradeOffers = generateTradeOffersPool();
+            saveState();
+            closeResetModal();
+            closeRareModal();
+            const plateCard = document.getElementById('plate-card');
+            clearPlateRarityClasses(plateCard);
+            renderPlateFaces({ l1: 'Е', digits: '575', l23: 'АВ', region: '777' });
+            document.getElementById('rarity-badge').className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-500/12 text-violet-200 border border-violet-500/25';
+            document.getElementById('rarity-badge').textContent = 'Готов к выдаче';
+            document.getElementById('plate-reason').textContent = 'Нажмите «Крутить номер»';
+            setDramaticCallout('От Легендарного и выше — драматичная пауза и салют', '★ VIP', 'text-zinc-400');
+            showToast('Прогресс сброшен');
+            renderAll();
+        }
+
+        function renderAll() {
+            renderSoundIcon();
+            renderHeaderProfileAndCurrencies();
+            renderBalance();
+            renderTierButtons();
+            renderTurboButton();
+            renderAutoSellSummary();
+            renderRareDropsTicker();
+            updateSpinButtonState();
+            updateImpulseButton();
+            renderStats();
+            renderGarage();
+            populateCustomizerSelects();
+            syncCustomizerInputs();
+            renderTradeTab();
+            renderShopAndUpgrades();
+            renderQuestsList();
+            renderRatingBoard();
+        }
+
+        // ==========================================
+        // 10. ФОНОВЫЙ ТАЙМЕР ПОЧАСОВОГО НАКОПЛЕНИЯ
+        // ==========================================
+        setInterval(() => {
+            if (!state) return;
+            const now = Date.now();
+            const last = state.lastHourlyTickAt || now;
+            const elapsedSec = Math.max(0, (now - last) / 1000);
+            state.lastHourlyTickAt = now;
+
+            updateHourlyAccrual(elapsedSec);
+            renderBalance();
+            updateSpinButtonState();
+            updateImpulseButton();
+        }, 1000);
+
+        setInterval(() => {
+            saveState();
+        }, 5000);
+
+        // ==========================================
+        // 11. CANVAS САЛЮТЫ И КОСМОС («БОЖЕСТВО»)
+        // ==========================================
+        const celebCanvas = document.getElementById('celebration-canvas');
+        const celebCtx = celebCanvas.getContext('2d');
+        let particles = [];
+        let shockwaves = [];
+        let celebMode = null;
+        let celebEndTime = 0;
+        let celebRafId = null;
+
+        function resizeCelebCanvas() {
+            celebCanvas.width = window.innerWidth;
+            celebCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCelebCanvas);
+        resizeCelebCanvas();
+
+        const CELEBRATION_PALETTES = {
+            legendary: ['#fbbf24', '#f59e0b', '#fef08a', '#ffffff'],
+            emerald: ['#34d399', '#10b981', '#a7f3d0', '#6ee7b7'],
+            ruby: ['#fb7185', '#f43f5e', '#fda4af', '#fecdd3'],
+            deity: ['#e879f9', '#a855f7', '#facc15', '#38bdf8', '#ffffff']
+        };
+
+        function spawnFireworkBurst(x, y, colors, count) {
+            shockwaves.push({
+                x,
+                y,
+                radius: 8,
+                maxRadius: celebMode === 'deity' ? 165 : 115,
+                alpha: 0.75,
+                color: colors[0] || '#fbbf24'
+            });
+
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+                const speed = 2.4 + Math.random() * 5.6;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: 0.012 + Math.random() * 0.012,
+                    radius: 2.2 + Math.random() * 2.6,
+                    color: pickRandom(colors),
+                    gravity: celebMode === 'deity' ? 0.018 : 0.075
+                });
+            }
+        }
+
+        function triggerCelebration(mode, activeToken = spinToken) {
+            celebMode = mode;
+            const duration = mode === 'deity' ? 3600 : 2400;
+            celebEndTime = Date.now() + duration;
+            const palette = CELEBRATION_PALETTES[mode] || CELEBRATION_PALETTES.legendary;
+            const burstCount = mode === 'deity' ? 75 : 46;
+
+            spawnFireworkBurst(celebCanvas.width * 0.5, celebCanvas.height * 0.36, palette, burstCount);
+            if (mode === 'deity' || mode === 'ruby' || mode === 'emerald') {
+                setTimeout(() => {
+                    if (activeToken !== spinToken && activeToken !== 0) return;
+                    spawnFireworkBurst(celebCanvas.width * 0.27, celebCanvas.height * 0.28, palette, burstCount);
+                    spawnFireworkBurst(celebCanvas.width * 0.73, celebCanvas.height * 0.30, palette, burstCount);
+                }, 250);
+            }
+
+            if (!celebRafId) {
+                runCelebrationLoop();
+            }
+        }
+
+        function runCelebrationLoop() {
+            celebCtx.clearRect(0, 0, celebCanvas.width, celebCanvas.height);
+
+            if (celebMode === 'deity' && Date.now() < celebEndTime) {
+                const grad = celebCtx.createRadialGradient(
+                    celebCanvas.width * 0.5,
+                    celebCanvas.height * 0.38,
+                    20,
+                    celebCanvas.width * 0.5,
+                    celebCanvas.height * 0.38,
+                    Math.max(celebCanvas.width, celebCanvas.height) * 0.7
+                );
+                grad.addColorStop(0, 'rgba(232, 121, 249, 0.2)');
+                grad.addColorStop(0.55, 'rgba(139, 92, 246, 0.1)');
+                grad.addColorStop(1, 'rgba(8, 8, 12, 0)');
+                celebCtx.fillStyle = grad;
+                celebCtx.fillRect(0, 0, celebCanvas.width, celebCanvas.height);
+            }
+
+            for (let s = shockwaves.length - 1; s >= 0; s--) {
+                const sw = shockwaves[s];
+                sw.radius += (sw.maxRadius - sw.radius) * 0.11;
+                sw.alpha -= 0.025;
+                if (sw.alpha <= 0) {
+                    shockwaves.splice(s, 1);
+                    continue;
+                }
+                celebCtx.save();
+                celebCtx.globalAlpha = Math.max(0, sw.alpha);
+                celebCtx.strokeStyle = sw.color;
+                celebCtx.lineWidth = 2;
+                celebCtx.beginPath();
+                celebCtx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+                celebCtx.stroke();
+                celebCtx.restore();
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.vx *= 0.985;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                celebCtx.save();
+                celebCtx.globalAlpha = Math.max(0, p.alpha);
+                celebCtx.fillStyle = p.color;
+                celebCtx.beginPath();
+                celebCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                celebCtx.fill();
+                celebCtx.restore();
+            }
+
+            if (particles.length > 0 || shockwaves.length > 0 || Date.now() < celebEndTime) {
+                celebRafId = requestAnimationFrame(runCelebrationLoop);
+            } else {
+                celebMode = null;
+                celebRafId = null;
+                celebCtx.clearRect(0, 0, celebCanvas.width, celebCanvas.height);
+            }
+        }
+
+        // ==========================================
+        // 12. ЗАСТАВКА ПРИ ВХОДЕ И ИНИЦИАЛИЗАЦИЯ
+        // ==========================================
+        function dismissIntroSplash() {
+            const splash = document.getElementById('splash-screen');
+            if (!splash || splash.dataset.dismissed === '1') return;
+            splash.dataset.dismissed = '1';
+            splash.classList.add('fade-out');
+            setTimeout(() => {
+                if (splash.parentNode) splash.remove();
+            }, 680);
+        }
+
+        function runIntroSplash() {
+            const splash = document.getElementById('splash-screen');
+            if (!splash) return;
+            splash.addEventListener('click', dismissIntroSplash);
+            setTimeout(dismissIntroSplash, 1400);
+        }
+
+        function initApp() {
+            try {
+                if (!state) state = createInitialState();
+                const now = Date.now();
+                const offlineSec = Math.min(86400, Math.max(0, (now - (state.lastHourlyTickAt || now)) / 1000));
+                state.lastHourlyTickAt = now;
+                updateHourlyAccrual(offlineSec);
+                renderAll();
+            } catch (err) {
+                console.error('Ошибка инициализации:', err);
+            } finally {
+                runIntroSplash();
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
