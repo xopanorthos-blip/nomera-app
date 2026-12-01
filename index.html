@@ -2,14 +2,14 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>НОМЕРА РФ — Подбор госномеров</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>НОМЕРА РФ — RusNumberSpin</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&family=JetBrains+Mono:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* Базовые настройки для мобильного интерфейса Telegram Mini App */
+        /* Базовые настройки для мобильного интерфейса */
         * {
             -webkit-tap-highlight-color: transparent;
             user-select: none;
@@ -17,12 +17,82 @@
         }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #08080c;
-            color: #f4f4f6;
+            font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #07070d;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.16), transparent 55%),
+                radial-gradient(circle at 85% 88%, rgba(16, 185, 129, 0.08), transparent 45%);
+            color: #f4f4f8;
             margin: 0;
             padding: 0;
             overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Unbounded', 'Manrope', sans-serif;
+        }
+
+        .splash-italic-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        /* Узкий высокий гротеск для номера в стиле фото ГОСТ РФ */
+        .plate-font {
+            font-family: 'Oswald', 'JetBrains Mono', sans-serif;
+            font-variant-numeric: tabular-nums;
+            transform: scaleX(0.86);
+            transform-origin: center;
+        }
+
+        .mono-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Заставка при входе в игру */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.22), rgba(7, 7, 13, 0.98) 72%);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
+        }
+
+        #splash-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        @keyframes splashTitleReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(14px) scale(0.94);
+                filter: blur(6px);
+            }
+            45% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(-2px) scale(1.02);
+                filter: blur(0);
+            }
+        }
+
+        .splash-title-anim {
+            animation: splashTitleReveal 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            text-shadow: 0 0 28px rgba(192, 132, 252, 0.45), 0 0 60px rgba(124, 58, 237, 0.25);
         }
 
         /* Полноэкранный Canvas для салютов и эффекта Божество */
@@ -35,152 +105,187 @@
             z-index: 60;
         }
 
-        /* Аутентичный российский номер (ГОСТ Р 50577) */
+        /* Драматическая виньетка при выпадении Легендарного+ */
+        #dramatic-vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 45;
+            opacity: 0;
+            transition: opacity 0.28s ease;
+        }
+
+        #dramatic-vignette.active {
+            opacity: 1;
+        }
+
+        /* Аутентичный российский номер (ГОСТ Р 50577 / стиль фото) */
         .ru-plate {
-            background: #f8fafc;
-            border: 2.5px solid #18181b;
-            border-radius: 13px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.95);
+            background: #ffffff;
+            border: 2.5px solid #141416;
+            border-radius: 12px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.95);
             display: flex;
             align-items: stretch;
             overflow: hidden;
             position: relative;
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, border-color 0.45s ease;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, border-color 0.45s ease;
         }
 
         .ru-plate.rolling {
             transform: scale(0.985);
-            border-color: rgba(139, 92, 246, 0.55);
-            box-shadow: 0 10px 28px rgba(139, 92, 246, 0.18);
+            box-shadow: 0 10px 28px rgba(139, 92, 246, 0.22);
+        }
+
+        .ru-plate.anticipation {
+            transform: scale(1.03);
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.4), 0 18px 46px rgba(245, 158, 11, 0.36);
         }
 
         .ru-plate.drop-pop {
-            animation: plateDropPop 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: plateDropPop 0.48s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         @keyframes plateDropPop {
-            0% { transform: scale(0.95); }
-            55% { transform: scale(1.024); }
+            0% { transform: scale(0.94); }
+            55% { transform: scale(1.035); }
             100% { transform: scale(1); }
         }
 
-        /* Свечение рамки номера под каждую редкость */
+        /* Свечение корпуса номера под редкость дропа */
         .ru-plate.rare {
-            border-color: #60a5fa;
-            box-shadow: 0 10px 32px rgba(96, 165, 250, 0.25);
+            box-shadow: 0 0 22px rgba(96, 165, 250, 0.38), 0 12px 32px rgba(0, 0, 0, 0.65);
         }
-
         .ru-plate.epic {
-            border-color: #a855f7;
-            box-shadow: 0 12px 36px rgba(168, 85, 247, 0.35);
+            box-shadow: 0 0 28px rgba(168, 85, 247, 0.5), 0 14px 36px rgba(0, 0, 0, 0.7);
         }
-
         .ru-plate.legendary {
-            border-color: #f59e0b;
-            box-shadow: 0 14px 40px rgba(245, 158, 11, 0.38), 0 0 18px rgba(251, 191, 36, 0.2);
+            box-shadow: 0 0 36px rgba(245, 158, 11, 0.6), 0 16px 42px rgba(245, 158, 11, 0.3);
         }
-
         .ru-plate.emerald {
-            border-color: #10b981;
-            box-shadow: 0 14px 42px rgba(16, 185, 129, 0.42), 0 0 22px rgba(52, 211, 153, 0.22);
+            box-shadow: 0 0 40px rgba(16, 185, 129, 0.65), 0 16px 44px rgba(16, 185, 129, 0.32);
         }
-
         .ru-plate.ruby {
-            border-color: #f43f5e;
-            box-shadow: 0 14px 44px rgba(244, 63, 94, 0.45), 0 0 24px rgba(225, 29, 72, 0.25);
+            box-shadow: 0 0 44px rgba(244, 63, 94, 0.68), 0 16px 46px rgba(244, 63, 94, 0.34);
         }
-
         .ru-plate.deity {
-            border-color: #e879f9;
-            box-shadow: 0 16px 50px rgba(192, 132, 252, 0.55), 0 0 32px rgba(250, 204, 21, 0.35);
+            box-shadow: 0 0 52px rgba(232, 121, 249, 0.8), 0 0 72px rgba(250, 204, 21, 0.42), 0 18px 50px rgba(0, 0, 0, 0.85);
         }
 
-        /* Отверстия крепления госномера */
-        .plate-bolt {
-            width: 6px;
-            height: 6px;
+        /* Декоративные рамки профиля/венки */
+        .avatar-frame-ring {
+            position: relative;
             border-radius: 9999px;
-            background: #cbd5e1;
-            border: 1px solid #94a3b8;
-            box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.35);
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .frame-style-none {
+            border: 2px solid rgba(161, 161, 170, 0.45);
+            box-shadow: none;
+        }
+
+        .frame-style-bronze-wreath {
+            border: 2.5px solid #d97706;
+            box-shadow: 0 0 0 2px rgba(180, 83, 9, 0.45), 0 0 14px rgba(217, 119, 6, 0.35);
+        }
+
+        .frame-style-silver-laurel {
+            border: 2.5px solid #e2e8f0;
+            box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.55), 0 0 16px rgba(226, 232, 240, 0.4);
+        }
+
+        .frame-style-gold-crown {
+            border: 3px solid #fbbf24;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.6), 0 0 24px rgba(251, 191, 36, 0.55);
+        }
+
+        .frame-style-emerald-aura {
+            border: 3px solid #34d399;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.55), 0 0 22px rgba(52, 211, 153, 0.5);
+        }
+
+        .frame-style-ruby-crest {
+            border: 3px solid #fb7185;
+            box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.6), 0 0 24px rgba(251, 113, 133, 0.55);
+        }
+
+        .frame-style-deity-halo {
+            border: 3px solid #e879f9;
+            box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.65), 0 0 28px rgba(232, 121, 249, 0.72);
         }
 
         /* Мягкий блик на номере */
         .plate-sheen {
             position: absolute;
             inset: 0;
-            background: linear-gradient(110deg, transparent 28%, rgba(255, 255, 255, 0.65) 50%, transparent 72%);
-            transform: translateX(-125%);
+            background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.72) 50%, transparent 75%);
+            transform: translateX(-130%);
             pointer-events: none;
             z-index: 4;
         }
 
         .plate-sheen.animate {
-            animation: sheenSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: sheenSweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         @keyframes sheenSweep {
-            0% { transform: translateX(-125%); }
-            100% { transform: translateX(125%); }
+            0% { transform: translateX(-130%); }
+            100% { transform: translateX(130%); }
         }
 
-        /* Мягкий импульс корпуса при редких/топовых дропах */
         @keyframes shellPulse {
             0% { transform: translateY(0) scale(1); }
-            30% { transform: translateY(-2px) scale(1.006); }
+            30% { transform: translateY(-3px) scale(1.01); }
             100% { transform: translateY(0) scale(1); }
         }
 
         .shell-drop-pulse {
-            animation: shellPulse 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: shellPulse 0.48s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Тонкая минималистичная сетка фона */
         .bg-subtle-grid {
-            background-image: linear-gradient(to right, rgba(139, 92, 246, 0.045) 1px, transparent 1px),
-                              linear-gradient(to bottom, rgba(139, 92, 246, 0.045) 1px, transparent 1px);
-            background-size: 28px 28px;
+            background-image: linear-gradient(to right, rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+            background-size: 26px 26px;
         }
 
-        .plate-font {
-            font-family: 'JetBrains Mono', monospace;
-            font-variant-numeric: tabular-nums;
+        .glass-card {
+            background: linear-gradient(160deg, rgba(23, 20, 38, 0.92), rgba(14, 12, 24, 0.96));
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
         }
 
         .plate-divider {
-            width: 2px;
-            background-color: #18181b;
+            width: 2.5px;
+            background-color: #141416;
         }
 
         .rus-flag {
-            width: 18px;
-            height: 11px;
-            border: 0.5px solid #cbd5e1;
+            width: 20px;
+            height: 12px;
+            border: 0.6px solid #94a3b8;
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            border-radius: 1px;
+            border-radius: 1.5px;
         }
 
-        /* Всплывающие цифры баланса */
         @keyframes floatUp {
             0% { opacity: 0; transform: translateY(4px) scale(0.95); }
             20% { opacity: 1; transform: translateY(-4px) scale(1); }
-            100% { opacity: 0; transform: translateY(-28px) scale(1.02); }
+            100% { opacity: 0; transform: translateY(-30px) scale(1.03); }
         }
 
         .float-income {
-            animation: floatUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: floatUp 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             pointer-events: none;
         }
 
-        /* Плавные переходы вкладок и карточек */
         @keyframes fadeSlideIn {
-            from { opacity: 0; transform: translateY(6px); }
+            from { opacity: 0; transform: translateY(7px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
@@ -189,7 +294,7 @@
         }
 
         @keyframes modalPop {
-            from { opacity: 0; transform: scale(0.95) translateY(8px); }
+            from { opacity: 0; transform: scale(0.94) translateY(10px); }
             to { opacity: 1; transform: scale(1) translateY(0); }
         }
 
@@ -201,7 +306,7 @@
             transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
         }
         .tap-btn:active:not(:disabled) {
-            transform: scale(0.97);
+            transform: scale(0.968);
         }
 
         ::-webkit-scrollbar {
@@ -212,35 +317,60 @@
             background: transparent;
         }
         ::-webkit-scrollbar-thumb {
-            background: rgba(139, 92, 246, 0.25);
+            background: rgba(139, 92, 246, 0.3);
             border-radius: 9999px;
         }
     </style>
 </head>
-<body class="min-h-screen flex justify-center items-start sm:py-4">
+<body class="min-h-screen flex justify-center items-start sm:py-3">
 
-    <!-- Полноэкранный Canvas для салютов (Легендарный, Изумрудный, Рубиновый) и космоса (Божество) -->
+    <!-- Красивая курсивная заставка при входе в игру -->
+    <div id="splash-screen">
+        <div class="text-center px-6">
+            <div class="text-[11px] uppercase tracking-[0.28em] text-violet-300/80 mb-2 font-semibold">НОМЕРА РФ</div>
+            <div class="splash-italic-title splash-title-anim text-5xl sm:text-6xl text-white">
+                RusNumberSpin
+            </div>
+            <div class="mt-4 w-24 h-[1px] mx-auto bg-gradient-to-r from-transparent via-violet-400/70 to-transparent"></div>
+        </div>
+    </div>
+
+    <!-- Полноэкранный Canvas для салютов и эффекта Божество -->
     <canvas id="celebration-canvas"></canvas>
 
-    <!-- Контейнер приложения в стиле Telegram Mini App -->
-    <div id="app-shell" class="w-full max-w-[430px] min-h-screen sm:min-h-[820px] sm:max-h-[880px] bg-[#0d0c14] bg-subtle-grid sm:rounded-[28px] sm:border sm:border-violet-500/25 sm:shadow-[0_24px_70px_rgba(0,0,0,0.88)] flex flex-col justify-between relative overflow-hidden">
+    <!-- Драматическая подсветка при выпадении Легендарного и выше -->
+    <div id="dramatic-vignette"></div>
 
-        <!-- Фоновое фиолетовое свечение -->
-        <div id="ambient-glow" class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[340px] h-[240px] rounded-full bg-violet-600/15 blur-[75px] transition-all duration-700"></div>
+    <!-- Контейнер приложения -->
+    <div id="app-shell" class="w-full max-w-[430px] min-h-screen sm:min-h-[820px] sm:max-h-[910px] bg-[#0c0b14] bg-subtle-grid sm:rounded-[30px] sm:border sm:border-violet-500/25 sm:shadow-[0_26px_76px_rgba(0,0,0,0.92)] flex flex-col justify-between relative overflow-hidden">
 
-        <!-- Верхняя панель (Баланс + Пассивный доход + Кнопки) -->
-        <header class="px-5 pt-4 pb-3.5 bg-[#11101a]/90 backdrop-blur-md border-b border-violet-500/20 sticky top-0 z-20">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.85)]"></span>
-                    <span class="text-[11px] font-semibold tracking-wider uppercase text-zinc-400">НОМЕРА РФ • MINI APP</span>
+        <!-- Фоновое свечение -->
+        <div id="ambient-glow" class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[360px] h-[240px] rounded-full bg-violet-600/18 blur-[80px] transition-all duration-700"></div>
+
+        <!-- Верхняя панель: Профиль с рамкой, Баланс ₽, Изумруды 💎, Почасовой сбор -->
+        <header class="px-4 pt-3.5 pb-3 bg-[#100f1b]/94 backdrop-blur-md border-b border-violet-500/20 sticky top-0 z-20">
+            <div class="flex items-center justify-between mb-2.5 gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <!-- Аватар игрока с выбранной рамкой -->
+                    <div id="header-avatar-ring" class="avatar-frame-ring frame-style-none w-9 h-9 bg-[#19162b] text-xs font-extrabold text-violet-200 shrink-0">
+                        <span id="header-avatar-text">ТЫ</span>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span id="header-player-name" class="text-xs font-bold text-white truncate">Игрок #1</span>
+                            <span id="save-status-badge" class="px-1.5 py-0.5 rounded-md text-[9px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 shrink-0">
+                                Сохранено
+                            </span>
+                        </div>
+                        <div id="header-frame-caption" class="text-[10px] text-zinc-400 truncate">Рамка: Базовая</div>
+                    </div>
                 </div>
-                <div class="flex items-center gap-1">
-                    <button onclick="openDemoEffectsModal()" class="tap-btn px-2 py-1 rounded-lg text-[11px] font-medium text-violet-300 bg-violet-500/10 border border-violet-500/20 hover:bg-violet-500/20" title="Предпросмотр салютов и эффектов">
+
+                <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="openDemoEffectsModal()" class="tap-btn px-2 py-1 rounded-lg text-[10px] font-semibold text-violet-200 bg-violet-500/12 border border-violet-500/25 hover:bg-violet-500/22" title="Эффекты">
                         Эффекты
                     </button>
                     <button id="sound-toggle" onclick="toggleSound()" class="tap-btn p-1.5 rounded-lg text-zinc-400 hover:text-violet-300 hover:bg-violet-500/10" title="Звук">
-                        <!-- Иконка обновляется скриптом -->
                     </button>
                     <button onclick="openResetModal()" class="tap-btn p-1.5 rounded-lg text-zinc-500 hover:text-violet-300 hover:bg-violet-500/10" title="Сброс прогресса">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -250,47 +380,62 @@
                 </div>
             </div>
 
-            <!-- Карточка баланса и пассивного дохода -->
-            <div class="flex items-end justify-between">
-                <div class="relative">
-                    <div class="text-[11px] font-medium text-zinc-500 mb-0.5">Ваш баланс</div>
-                    <div class="flex items-baseline gap-1.5">
-                        <span id="balance-display" class="text-[28px] font-extrabold tracking-tight text-white tabular-nums">15 000</span>
-                        <span class="text-lg font-bold text-violet-400">₽</span>
+            <!-- Строка валют: Рубли и Изумруды -->
+            <div class="grid grid-cols-2 gap-2">
+                <div class="bg-[#161326]/90 rounded-xl px-3 py-2 border border-violet-500/20 relative">
+                    <div class="text-[10px] font-medium text-zinc-400">Баланс</div>
+                    <div class="flex items-baseline gap-1 mt-0.5">
+                        <span id="balance-display" class="font-display text-base font-extrabold text-white mono-num truncate">35 000</span>
+                        <span class="text-xs font-bold text-violet-400">₽</span>
                     </div>
-                    <div id="floating-container" class="absolute -top-2 -right-4"></div>
+                    <div id="floating-container" class="absolute -top-1 right-2"></div>
                 </div>
 
-                <div class="text-right">
-                    <div class="text-[11px] font-medium text-zinc-500">Доход гаража</div>
-                    <div id="passive-display" class="text-sm font-semibold text-violet-300">+0 ₽ / 5с</div>
-                    <!-- Мини-индикатор таймера 5с -->
-                    <div class="w-24 h-1 bg-zinc-800/90 rounded-full overflow-hidden mt-1.5 ml-auto">
-                        <div id="passive-progress-bar" class="h-full bg-violet-500 rounded-full transition-all duration-200" style="width: 0%"></div>
+                <div class="bg-[#111c22]/90 rounded-xl px-3 py-2 border border-emerald-500/25">
+                    <div class="text-[10px] font-medium text-emerald-300/80">Изумруды</div>
+                    <div class="flex items-baseline gap-1 mt-0.5">
+                        <span id="gems-display" class="font-display text-base font-extrabold text-emerald-300 mono-num">15</span>
+                        <span class="text-xs">💎</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Тост-уведомление внутри шапки -->
-            <div id="toast-banner" class="hidden mt-2.5 px-3 py-1.5 rounded-xl text-[11px] font-medium bg-violet-950/80 border border-violet-500/30 text-violet-200 flex items-center justify-between">
+            <!-- Почасовой доход (копится сам, но НЕ прибавляется автоматически — только по кнопке «Забрать») -->
+            <div class="mt-2 bg-[#151226]/95 rounded-xl px-3 py-2 border border-amber-500/25 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 text-[10px] text-zinc-400">
+                        <span>Почасовой доход:</span>
+                        <span id="hourly-rate-display" class="font-bold text-amber-300 mono-num">12 000 ₽/ч</span>
+                    </div>
+                    <div class="text-xs font-extrabold text-white mono-num mt-0.5">
+                        Накоплено: <span id="hourly-accrued-display" class="text-amber-300">0 ₽</span>
+                    </div>
+                </div>
+                <button id="claim-hourly-btn" onclick="claimHourlyIncome()" class="tap-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-gradient-to-r from-amber-500 to-orange-500 text-zinc-950 shadow-[0_4px_14px_rgba(245,158,11,0.35)] hover:brightness-110 shrink-0 disabled:opacity-45 disabled:cursor-not-allowed">
+                    Забрать
+                </button>
+            </div>
+
+            <!-- Тост-уведомление -->
+            <div id="toast-banner" class="hidden mt-2 px-3 py-1.5 rounded-xl text-[11px] font-medium bg-violet-950/90 border border-violet-500/35 text-violet-100 flex items-center justify-between">
                 <span id="toast-text"></span>
-                <button onclick="hideToast()" class="text-violet-400 hover:text-white ml-2">✕</button>
+                <button onclick="hideToast()" class="text-violet-300 hover:text-white ml-2">✕</button>
             </div>
         </header>
 
         <!-- Основная рабочая область -->
-        <main class="flex-1 overflow-y-auto px-5 py-4 relative z-10">
+        <main class="flex-1 overflow-y-auto px-4 py-3.5 relative z-10">
 
             <!-- ВКЛАДКА 1: РУЛЕТКА -->
-            <section id="tab-spin" class="h-full flex flex-col justify-between gap-3.5 tab-enter">
+            <section id="tab-spin" class="h-full flex flex-col justify-between gap-2.5 tab-enter">
 
                 <!-- Бейдж редкости и причина оценки -->
-                <div class="flex items-center justify-between min-h-[28px] gap-2">
-                    <span id="rarity-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-500/10 text-violet-300 border border-violet-500/20">
+                <div class="flex items-center justify-between min-h-[26px] gap-2">
+                    <span id="rarity-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-500/12 text-violet-200 border border-violet-500/25">
                         Готов к выдаче
                     </span>
                     <div class="flex items-center gap-1.5 min-w-0">
-                        <span id="combo-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-fuchsia-500/15 text-fuchsia-200 border border-fuchsia-400/35 shrink-0">
+                        <span id="combo-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-fuchsia-500/18 text-fuchsia-200 border border-fuchsia-400/40 shrink-0">
                             COMBO x1
                         </span>
                         <span id="plate-reason" class="text-xs font-medium text-zinc-400 text-right truncate max-w-[165px]">
@@ -299,29 +444,33 @@
                     </div>
                 </div>
 
-                <!-- Блок российского госномера -->
-                <div class="my-auto py-1 relative">
-                    <div id="plate-card" class="ru-plate w-full h-[108px] mx-auto select-none">
-                        <div id="plate-sheen" class="plate-sheen"></div>
-                        <!-- Отверстия крепления -->
-                        <span class="plate-bolt left-2.5"></span>
-                        <span class="plate-bolt right-2.5"></span>
+                <!-- Блок российского госномера ГОСТ РФ -->
+                <div class="my-auto py-0.5 relative">
+                    <div class="flex items-center justify-between mb-1.5 px-0.5">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">ГОСТ Р 50577-2018</span>
+                        <button onclick="switchTab('shop')" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#19152b] text-violet-200 border border-violet-500/25 hover:border-violet-400/50 transition">
+                            <span id="equipped-frame-label">Рамка: Базовая</span>
+                        </button>
+                    </div>
 
-                        <!-- Левая основная секция -->
-                        <div class="flex-1 flex items-center justify-center px-4 gap-1.5">
-                            <span id="plate-l1" class="plate-font text-[38px] font-extrabold leading-none text-zinc-950">А</span>
-                            <span id="plate-digits" class="plate-font text-[46px] font-extrabold tracking-tight leading-none text-zinc-950 mx-1">777</span>
-                            <span id="plate-l23" class="plate-font text-[38px] font-extrabold leading-none text-zinc-950">АА</span>
+                    <div id="plate-card" class="ru-plate w-full h-[106px] mx-auto select-none">
+                        <div id="plate-sheen" class="plate-sheen"></div>
+
+                        <!-- Левая основная секция: буква + цифры + 2 буквы -->
+                        <div class="flex-1 flex items-center justify-center px-3 gap-0.5 sm:gap-1 bg-white">
+                            <span id="plate-l1" class="plate-font text-[52px] font-bold leading-none text-[#141416]">Е</span>
+                            <span id="plate-digits" class="plate-font text-[56px] font-bold tracking-tight leading-none text-[#141416] mx-0.5">575</span>
+                            <span id="plate-l23" class="plate-font text-[52px] font-bold leading-none text-[#141416]">АВ</span>
                         </div>
 
-                        <!-- Разделитель -->
+                        <!-- Вертикальный разделитель -->
                         <div class="plate-divider"></div>
 
-                        <!-- Правая секция региона -->
-                        <div class="w-[88px] flex flex-col items-center justify-between py-2.5 px-2 bg-[#f8fafc]">
-                            <span id="plate-region" class="plate-font text-[27px] font-extrabold leading-none text-zinc-950 mt-0.5">777</span>
-                            <div class="flex items-center gap-1 mt-auto">
-                                <span class="text-[11px] font-extrabold tracking-tight text-zinc-950">RUS</span>
+                        <!-- Правая секция региона: крупный регион + RUS + флаг РФ -->
+                        <div class="w-[88px] flex flex-col items-center justify-between py-2 px-1.5 bg-white">
+                            <span id="plate-region" class="plate-font text-[38px] font-bold leading-none text-[#141416] mt-0.5">777</span>
+                            <div class="flex items-center justify-between w-full px-1 mt-auto">
+                                <span class="text-[11px] font-extrabold tracking-tight text-[#141416] mono-num">RUS</span>
                                 <div class="rus-flag">
                                     <div class="h-1/3 bg-white"></div>
                                     <div class="h-1/3 bg-[#0039A6]"></div>
@@ -331,8 +480,16 @@
                         </div>
                     </div>
 
-                    <!-- Панель управления автопродажей по 8 редкостям + скорость Турбо -->
-                    <div class="mt-2.5 bg-[#11101a]/90 rounded-xl border border-violet-500/15 px-3 py-2 flex items-center justify-between gap-2">
+                    <!-- Полоса анонса для Легендарного+ и ценных серий -->
+                    <div id="dramatic-callout" class="mt-2 min-h-[24px] rounded-xl px-3 py-1 bg-[#161326]/90 border border-violet-500/20 flex items-center justify-between text-[11px]">
+                        <span id="dramatic-callout-text" class="text-zinc-400 font-medium truncate">
+                            От Легендарного и выше — драматичная пауза и салют
+                        </span>
+                        <span id="dramatic-callout-tag" class="text-[10px] font-bold text-amber-300/90 shrink-0 ml-2">★ VIP</span>
+                    </div>
+
+                    <!-- Автопродажа и скорость Турбо -->
+                    <div class="mt-2 glass-card rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
                         <button onclick="openAutoSellModal()" class="tap-btn flex items-center gap-1.5 text-left min-w-0 group">
                             <span class="w-2 h-2 rounded-full bg-violet-400 shrink-0"></span>
                             <span id="autosell-summary" class="text-[11px] font-medium text-zinc-300 group-hover:text-violet-200 truncate">
@@ -346,146 +503,299 @@
                         </button>
                     </div>
 
-                    <!-- Лента последних редких находок за сессию -->
-                    <div class="mt-2 bg-[#11101a]/75 rounded-xl border border-violet-500/10 px-3 py-1.5">
-                        <div class="flex items-center justify-between text-[10px] text-zinc-500 mb-1">
+                    <!-- Лента последних редких находок -->
+                    <div class="mt-2 bg-[#11101c]/80 rounded-xl border border-violet-500/12 px-3 py-1.5">
+                        <div class="flex items-center justify-between text-[10px] text-zinc-400 mb-1">
                             <span>Редкие находки</span>
-                            <span id="rare-log-count" class="text-violet-400/80 font-mono">0</span>
+                            <span id="rare-log-count" class="text-violet-300 mono-num">0</span>
                         </div>
                         <div id="rare-drops-ticker" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px] text-zinc-500">
-                            <span class="italic text-[11px] text-zinc-600">Пока пусто — крутите слот</span>
+                            <span class="italic text-[11px] text-zinc-500">Пока пусто — крутите слот</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Выбор тарифа и кнопка крутки -->
-                <div class="space-y-2.5 pt-1">
-                    <div class="grid grid-cols-3 gap-1.5 bg-[#11101a] border border-violet-500/20 p-1 rounded-xl">
+                <!-- Тарифы, кнопка крутки и быстрый импульс -->
+                <div class="space-y-2">
+                    <div class="grid grid-cols-3 gap-1.5 bg-[#11101c] border border-violet-500/20 p-1 rounded-xl">
                         <button onclick="setTier(0)" id="tier-btn-0" class="tap-btn tier-btn py-1.5 px-1.5 rounded-lg text-[11px] font-semibold bg-violet-600 text-white shadow-sm">
-                            Обычный • 1 500 ₽
+                            Обычный • 1 200 ₽
                         </button>
                         <button onclick="setTier(1)" id="tier-btn-1" class="tap-btn tier-btn py-1.5 px-1.5 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-zinc-200">
-                            Редкий • 50 000 ₽
+                            Редкий • 35 000 ₽
                         </button>
                         <button onclick="setTier(2)" id="tier-btn-2" class="tap-btn tier-btn py-1.5 px-1.5 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-zinc-200">
-                            Спец • 600 000 ₽
+                            Спец • 400 000 ₽
                         </button>
                     </div>
 
-                    <button id="spin-button" onclick="handleSpinClick()" class="tap-btn w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 text-white font-bold text-base tracking-tight shadow-[0_8px_24px_rgba(124,58,237,0.38)] hover:from-violet-500 hover:to-purple-500 flex items-center justify-center gap-2.5 border border-violet-400/25">
+                    <button id="spin-button" onclick="handleSpinClick()" class="tap-btn w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 text-white font-display font-bold text-sm tracking-tight shadow-[0_10px_28px_rgba(124,58,237,0.42)] hover:brightness-110 flex items-center justify-center gap-2.5 border border-violet-300/25">
                         <span id="spin-btn-label">Крутить номер</span>
-                        <span id="spin-btn-cost" class="px-2.5 py-0.5 rounded-lg bg-black/30 text-xs font-semibold text-violet-100">1 500 ₽</span>
+                        <span id="spin-btn-cost" class="font-sans px-2.5 py-0.5 rounded-lg bg-black/35 text-xs font-bold text-violet-100 mono-num">1 200 ₽</span>
                     </button>
 
-                    <!-- Кнопка страховки при низком балансе и пустом гараже -->
                     <div id="rescue-bar" class="hidden">
-                        <button onclick="claimBailout()" class="tap-btn w-full py-2.5 px-4 rounded-xl bg-violet-950/70 border border-violet-500/35 text-violet-200 text-xs font-semibold hover:bg-violet-900/60 flex items-center justify-center gap-1.5">
+                        <button onclick="claimBailout()" class="tap-btn w-full py-2 px-4 rounded-xl bg-violet-950/75 border border-violet-500/35 text-violet-200 text-xs font-semibold hover:bg-violet-900/65 flex items-center justify-center gap-1.5">
                             <span>Стартовый грант МРЭО</span>
-                            <span class="font-bold text-violet-300">+5 000 ₽</span>
+                            <span class="font-bold text-emerald-300">+10 000 ₽</span>
                         </button>
                     </div>
 
-                    <!-- Энерго-импульс с таймером перезарядки (доступен раз в 45 сек) -->
-                    <button id="impulse-btn" onclick="claimEnergyImpulse()" class="tap-btn w-full py-2 px-3.5 rounded-xl bg-[#141122] border border-violet-500/25 text-violet-200 text-[11px] font-semibold hover:bg-violet-900/35 flex items-center justify-between">
+                    <button id="impulse-btn" onclick="claimEnergyImpulse()" class="tap-btn w-full py-1.5 px-3 rounded-xl bg-[#141124] border border-violet-500/25 text-violet-200 text-[11px] font-semibold hover:bg-violet-900/35 flex items-center justify-between">
                         <span class="flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-fuchsia-400"></span>
-                            <span>Энерго-импульс</span>
+                            <span>Энерго-импульс МРЭО</span>
                         </span>
-                        <span id="impulse-status" class="font-mono font-bold text-violet-300">+2 500 ₽</span>
+                        <span id="impulse-status" class="mono-num font-bold text-emerald-300">+4 500 ₽</span>
                     </button>
 
-                    <div class="flex items-center justify-between text-[11px] text-zinc-500 px-1 pt-0.5">
-                        <span>Выдано номеров: <strong id="stat-spins" class="text-zinc-300 font-semibold">0</strong></span>
-                        <span>Рекорд: <strong id="stat-best" class="text-violet-300 font-semibold">0 ₽</strong></span>
+                    <div class="flex items-center justify-between text-[11px] text-zinc-400 px-1">
+                        <span>Круток: <strong id="stat-spins" class="text-zinc-200 font-semibold mono-num">0</strong></span>
+                        <span>Редких+: <strong id="stat-rare-plus" class="text-sky-300 font-semibold mono-num">0</strong></span>
+                        <span>Рекорд: <strong id="stat-best" class="text-violet-300 font-semibold mono-num">0 ₽</strong></span>
                     </div>
                 </div>
             </section>
 
-            <!-- ВКЛАДКА 2: ГАРАЖ -->
-            <section id="tab-garage" class="hidden space-y-3 tab-enter">
-                <div class="bg-[#11101a] rounded-2xl border border-violet-500/20 p-3.5 flex items-center justify-between">
+            <!-- ВКЛАДКА 2: ГАРАЖ + ТЮНИНГ ЗА ИЗУМРУДЫ (ЗАМЕНА ЦИФРЫ / БУКВЫ / РЕГИОНА) -->
+            <section id="tab-garage" class="hidden space-y-3 pb-4 tab-enter">
+                <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
                     <div>
-                        <div class="text-xs font-semibold text-white">Гараж (<span id="garage-count">0</span>/<span id="garage-cap">12</span> мест)</div>
-                        <div class="text-[11px] text-zinc-500 mt-0.5">Пассивный доход каждые 5 секунд</div>
+                        <div class="text-xs font-bold text-white">Гараж (<span id="garage-count" class="mono-num">0</span>/<span id="garage-cap" class="mono-num">16</span> мест)</div>
+                        <div class="text-[11px] text-zinc-400 mt-0.5">Каждый номер повышает почасовой доход</div>
                     </div>
-                    <button onclick="sellAllCommons()" class="tap-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-[#1b172b] text-violet-200 border border-violet-500/20 hover:bg-violet-500/20">
-                        Продать обычные
+                    <button onclick="sellAllCommons()" class="tap-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-[#1c1730] text-violet-200 border border-violet-500/25 hover:bg-violet-500/20">
+                        Продать простые
                     </button>
                 </div>
 
-                <div id="garage-list" class="space-y-2.5 pb-4"></div>
+                <!-- Блок замены цифры, буквы или региона за изумруды (💎) -->
+                <div class="glass-card rounded-2xl p-3.5 space-y-2.5 border-emerald-500/25">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-emerald-200 flex items-center gap-1.5">
+                                <span>Коррекция номера</span>
+                                <span class="text-xs">💎</span>
+                            </div>
+                            <div class="text-[10px] text-zinc-400">Замените цифру, букву или регион в номере из гаража</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 mono-num">
+                            3 💎 / замена
+                        </span>
+                    </div>
+
+                    <div id="customizer-controls" class="space-y-2">
+                        <select id="customizer-plate-select" onchange="syncCustomizerInputs()" class="w-full bg-[#121020] text-xs font-bold text-white border border-violet-500/30 rounded-xl px-3 py-2 outline-none">
+                        </select>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setCustomizeMode('digit')" id="cust-mode-digit" class="tap-btn py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600/30 text-emerald-200 border border-emerald-400/50">
+                                Цифра
+                            </button>
+                            <button onclick="setCustomizeMode('letter')" id="cust-mode-letter" class="tap-btn py-1.5 rounded-xl text-[11px] font-semibold bg-[#19162b] text-zinc-400 border border-violet-500/20">
+                                Буква
+                            </button>
+                            <button onclick="setCustomizeMode('region')" id="cust-mode-region" class="tap-btn py-1.5 rounded-xl text-[11px] font-semibold bg-[#19162b] text-zinc-400 border border-violet-500/20">
+                                Регион
+                            </button>
+                        </div>
+
+                        <div id="cust-digit-row" class="grid grid-cols-2 gap-2">
+                            <select id="cust-digit-pos" onchange="syncCustomizerInputs()" class="bg-[#121020] text-xs text-white border border-violet-500/25 rounded-xl px-2.5 py-2 outline-none">
+                                <option value="0">1-я цифра</option>
+                                <option value="1">2-я цифра</option>
+                                <option value="2">3-я цифра</option>
+                            </select>
+                            <select id="cust-digit-val" class="bg-[#121020] text-xs font-bold text-white border border-violet-500/25 rounded-xl px-2.5 py-2 outline-none mono-num">
+                                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+                                <option value="6">6</option><option value="7" selected>7</option><option value="8">8</option><option value="9">9</option>
+                            </select>
+                        </div>
+
+                        <div id="cust-letter-row" class="hidden grid grid-cols-2 gap-2">
+                            <select id="cust-letter-pos" onchange="syncCustomizerInputs()" class="bg-[#121020] text-xs text-white border border-violet-500/25 rounded-xl px-2.5 py-2 outline-none">
+                                <option value="0">1-я буква</option>
+                                <option value="1">2-я буква</option>
+                                <option value="2">3-я буква</option>
+                            </select>
+                            <select id="cust-letter-val" class="bg-[#121020] text-xs font-bold text-white border border-violet-500/25 rounded-xl px-2.5 py-2 outline-none">
+                            </select>
+                        </div>
+
+                        <div id="cust-region-row" class="hidden">
+                            <select id="cust-region-val" class="w-full bg-[#121020] text-xs font-bold text-white border border-violet-500/25 rounded-xl px-3 py-2 outline-none mono-num">
+                            </select>
+                        </div>
+
+                        <button onclick="applyPlateCustomization()" class="tap-btn w-full py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-[0_6px_18px_rgba(16,185,129,0.3)] hover:brightness-110">
+                            Применить замену • 3 💎
+                        </button>
+                    </div>
+                </div>
+
+                <div id="garage-list" class="space-y-2.5"></div>
             </section>
 
-            <!-- ВКЛАДКА 3: УЛУЧШЕНИЯ И ШАНСЫ -->
-            <section id="tab-upgrades" class="hidden space-y-4 pb-4 tab-enter">
+            <!-- ВКЛАДКА 3: ОБМЕН МЕЖДУ ИГРОКАМИ -->
+            <section id="tab-trade" class="hidden space-y-3 pb-4 tab-enter">
+                <div class="glass-card rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="font-display text-xs font-bold text-white uppercase">Обмен между игроками</h2>
+                            <p class="text-[11px] text-zinc-400 mt-0.5">Меняйте номера из гаража с коллекционерами или выставляйте свой оффер</p>
+                        </div>
+                        <button onclick="refreshTradeOffers()" class="tap-btn px-2.5 py-1.5 rounded-xl text-[10px] font-bold bg-violet-600/25 text-violet-200 border border-violet-400/35 hover:bg-violet-600/40">
+                            Обновить
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Создание собственного предложения обмена -->
+                <div class="glass-card rounded-2xl p-3.5 space-y-2">
+                    <div class="text-xs font-bold text-white">Выставить свой номер на обмен</div>
+                    <div class="flex items-center gap-2">
+                        <select id="trade-my-plate-select" class="flex-1 bg-[#121020] text-xs font-bold text-white border border-violet-500/30 rounded-xl px-3 py-2 outline-none">
+                        </select>
+                        <button onclick="createPlayerTradeOffer()" class="tap-btn px-3 py-2 rounded-xl text-xs font-bold bg-violet-600 text-white hover:bg-violet-500 shrink-0">
+                            Предложить
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Список активных офферов игроков -->
+                <div id="trade-offers-list" class="space-y-2.5"></div>
+
+                <!-- История обменов -->
+                <div class="glass-card rounded-2xl p-3.5">
+                    <div class="text-xs font-bold text-white mb-2">История обменов</div>
+                    <div id="trade-history-list" class="space-y-1.5 text-[11px] text-zinc-400">
+                        <div>Обменов пока не было</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ВКЛАДКА 4: МАГАЗИН РАМОК И УЛУЧШЕНИЙ + ШАНСЫ -->
+            <section id="tab-shop" class="hidden space-y-4 pb-4 tab-enter">
+
+                <!-- Рамки -->
+                <div>
+                    <div class="px-1 mb-2 flex items-center justify-between">
+                        <div>
+                            <h2 class="font-display text-xs font-bold text-white uppercase tracking-wide">Рамки и венки</h2>
+                            <p class="text-[11px] text-zinc-400">Покупайте рамки в стиле рейтинга с бонусами к игре</p>
+                        </div>
+                        <button onclick="equipFrame('none')" class="tap-btn px-2 py-1 rounded-lg text-[10px] font-semibold text-zinc-300 bg-zinc-800/80 border border-zinc-700 hover:text-white">
+                            Снять
+                        </button>
+                    </div>
+                    <div id="frames-shop-list" class="space-y-2"></div>
+                </div>
+
+                <!-- Улучшения -->
                 <div>
                     <div class="px-1 mb-2">
-                        <h2 class="text-sm font-bold text-white">Улучшения</h2>
-                        <p class="text-xs text-zinc-500">Прокачивайте удачу, оценку номеров и вместимость гаража</p>
+                        <h2 class="font-display text-xs font-bold text-white uppercase tracking-wide">Улучшения</h2>
+                        <p class="text-[11px] text-zinc-400">Удача, оценка номеров, почасовой доход и слоты гаража</p>
                     </div>
-                    <div id="upgrades-list" class="space-y-2.5"></div>
+                    <div id="upgrades-list" class="space-y-2"></div>
                 </div>
 
-                <!-- Таблица всех 8 редкостей, цен и текущих шансов -->
-                <div class="bg-[#11101a] rounded-2xl border border-violet-500/20 p-3.5">
-                    <div class="flex items-center justify-between mb-2.5">
+                <!-- Таблица шансов всех 8 редкостей -->
+                <div class="glass-card rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between mb-2">
                         <h3 class="text-xs font-bold text-white">Редкости и шансы (<span id="odds-tier-name" class="text-violet-300">Обычный</span>)</h3>
-                        <span class="text-[10px] text-zinc-500">С учётом удачи</span>
+                        <span class="text-[10px] text-zinc-400">С учётом удачи</span>
                     </div>
                     <div id="rarity-table" class="space-y-1.5"></div>
                 </div>
             </section>
+
+            <!-- ВКЛАДКА 5: ЗАДАНИЯ (💎) И РЕЙТИНГ ИГРОКОВ -->
+            <section id="tab-social" class="hidden space-y-4 pb-4 tab-enter">
+
+                <!-- Переключатель Задания / Рейтинг внутри вкладки -->
+                <div class="grid grid-cols-2 gap-1.5 bg-[#11101c] border border-violet-500/20 p-1 rounded-xl">
+                    <button id="subtab-quests-btn" onclick="switchSocialSubtab('quests')" class="tap-btn py-1.5 rounded-lg text-xs font-bold bg-emerald-600/25 text-emerald-200 border border-emerald-400/40">
+                        Задания (💎)
+                    </button>
+                    <button id="subtab-rating-btn" onclick="switchSocialSubtab('rating')" class="tap-btn py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200">
+                        Рейтинг игроков
+                    </button>
+                </div>
+
+                <!-- Блок заданий за изумруды -->
+                <div id="social-quests-panel" class="space-y-2.5"></div>
+
+                <!-- Блок рейтинга игроков -->
+                <div id="social-rating-panel" class="hidden space-y-3">
+                    <div id="podium-top3" class="grid grid-cols-3 gap-1.5 items-end pt-2"></div>
+                    <div id="rating-full-list" class="space-y-2"></div>
+                </div>
+            </section>
         </main>
 
-        <!-- Нижняя навигация (3 вкладки) -->
-        <nav class="px-3 py-2.5 bg-[#11101a]/95 backdrop-blur-md border-t border-violet-500/20 grid grid-cols-3 gap-1.5 z-20">
-            <button id="nav-spin" onclick="switchTab('spin')" class="tap-btn py-2 px-2 rounded-xl flex flex-col items-center justify-center gap-1 bg-violet-600/20 text-violet-200 border border-violet-500/35">
+        <!-- Нижняя навигация (5 вкладок) -->
+        <nav class="px-2 py-2 bg-[#100f1b]/95 backdrop-blur-md border-t border-violet-500/20 grid grid-cols-5 gap-1 z-20">
+            <button id="nav-spin" onclick="switchTab('spin')" class="tap-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 bg-violet-600/22 text-violet-100 border border-violet-500/40">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
-                <span class="text-[11px] font-semibold">Рулетка</span>
+                <span class="text-[10px] font-semibold">Слот</span>
             </button>
 
-            <button id="nav-garage" onclick="switchTab('garage')" class="tap-btn py-2 px-2 rounded-xl flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-200 border border-transparent">
+            <button id="nav-garage" onclick="switchTab('garage')" class="tap-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-400 hover:text-zinc-200 border border-transparent">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-7 9 7v10a1 1 0 01-1 1h-4v-6H8v6H4a1 1 0 01-1-1V10z" />
                 </svg>
-                <span class="text-[11px] font-semibold">Гараж</span>
+                <span class="text-[10px] font-semibold">Гараж</span>
             </button>
 
-            <button id="nav-upgrades" onclick="switchTab('upgrades')" class="tap-btn py-2 px-2 rounded-xl flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-200 border border-transparent">
+            <button id="nav-trade" onclick="switchTab('trade')" class="tap-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-400 hover:text-zinc-200 border border-transparent">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                 </svg>
-                <span class="text-[11px] font-semibold">Улучшения</span>
+                <span class="text-[10px] font-semibold">Обмен</span>
+            </button>
+
+            <button id="nav-shop" onclick="switchTab('shop')" class="tap-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-400 hover:text-zinc-200 border border-transparent">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>
+                <span class="text-[10px] font-semibold">Рамки</span>
+            </button>
+
+            <button id="nav-social" onclick="switchTab('social')" class="tap-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-400 hover:text-zinc-200 border border-transparent">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                </svg>
+                <span class="text-[10px] font-semibold">Топ и 💎</span>
             </button>
         </nav>
 
         <!-- Модальное окно индивидуальной автопродажи по каждой из 8 редкостей -->
         <div id="autosell-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[3px] flex items-center justify-center p-4">
-            <div class="modal-card-enter bg-[#131120] rounded-2xl max-w-[375px] w-full p-4 shadow-[0_24px_60px_rgba(0,0,0,0.92)] border border-violet-500/35 max-h-[88vh] flex flex-col">
+            <div class="modal-card-enter bg-[#131122] rounded-2xl max-w-[375px] w-full p-4 shadow-[0_24px_60px_rgba(0,0,0,0.92)] border border-violet-500/35 max-h-[88vh] flex flex-col">
                 <div class="flex items-center justify-between mb-1">
                     <h3 class="text-sm font-bold text-white">Автопродажа по редкостям</h3>
                     <button onclick="closeAutoSellModal()" class="text-zinc-400 hover:text-white text-xs px-2 py-0.5">Закрыть</button>
                 </div>
                 <p class="text-[11px] text-zinc-400 mb-2.5 leading-snug">
-                    Если автопродажа для редкости выключена, прокрутка остановится и спросит подтверждение.
+                    Если автопродажа выключена, выпавший номер остановится и откроет выбор: забрать в гараж или продать.
                 </p>
 
-                <!-- Быстрые пресеты -->
                 <div class="grid grid-cols-3 gap-1.5 mb-3">
                     <button onclick="applyAutoSellPreset('trash')" class="tap-btn py-1.5 px-2 rounded-lg text-[10px] font-semibold bg-[#1c182d] text-violet-200 border border-violet-500/20 hover:bg-violet-500/20">
-                        Только мусор
+                        Только простые
                     </button>
-                    <button onclick="applyAutoSellPreset('up_to_epic')" class="tap-btn py-1.5 px-2 rounded-lg text-[10px] font-semibold bg-[#1c182d] text-violet-200 border border-violet-500/20 hover:bg-violet-500/20">
-                        До Эпика
+                    <button onclick="applyAutoSellPreset('up_to_rare')" class="tap-btn py-1.5 px-2 rounded-lg text-[10px] font-semibold bg-[#1c182d] text-violet-200 border border-violet-500/20 hover:bg-violet-500/20">
+                        До Редкого
                     </button>
                     <button onclick="applyAutoSellPreset('none')" class="tap-btn py-1.5 px-2 rounded-lg text-[10px] font-semibold bg-[#1c182d] text-violet-200 border border-violet-500/20 hover:bg-violet-500/20">
-                        Без защиты
+                        Ловить всё
                     </button>
                 </div>
 
-                <!-- Список 8 редкостей с тумблерами -->
                 <div id="autosell-rarity-list" class="space-y-1.5 overflow-y-auto pr-0.5 flex-1"></div>
 
                 <button onclick="closeAutoSellModal()" class="tap-btn mt-3 w-full py-2.5 rounded-xl text-xs font-bold bg-violet-600 text-white hover:bg-violet-500">
@@ -494,9 +804,9 @@
             </div>
         </div>
 
-        <!-- Модальное окно защиты редкого номера -->
-        <div id="rare-sell-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[3px] flex items-center justify-center p-5">
-            <div class="modal-card-enter bg-[#131120] rounded-2xl max-w-[350px] w-full p-5 shadow-[0_24px_60px_rgba(0,0,0,0.9)] border border-violet-500/35">
+        <!-- Модальное окно защиты редкого / ценного номера -->
+        <div id="rare-sell-modal" class="hidden fixed inset-0 z-50 bg-black/78 backdrop-blur-[4px] flex items-center justify-center p-5">
+            <div class="modal-card-enter bg-[#131122] rounded-2xl max-w-[355px] w-full p-5 shadow-[0_24px_65px_rgba(0,0,0,0.92)] border border-violet-500/40">
                 <div class="flex items-center justify-between mb-2">
                     <span id="rare-modal-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/20 text-violet-300 border border-violet-500/30">
                         Ценный номер
@@ -504,23 +814,22 @@
                     <span id="rare-modal-reason" class="text-[11px] text-zinc-400 truncate max-w-[170px]">Комбинация</span>
                 </div>
 
-                <h3 class="text-base font-bold text-white mt-2">Выпал ценный номер!</h3>
-                <p id="rare-modal-desc" class="text-xs text-zinc-400 mt-1 leading-relaxed">
+                <h3 id="rare-modal-title" class="font-display text-sm font-bold text-white mt-2">Выпал ценный номер!</h3>
+                <p id="rare-modal-desc" class="text-xs text-zinc-300 mt-1 leading-relaxed">
                     Оставить в гараже или продать?
                 </p>
 
-                <!-- Мини-превью номера -->
-                <div class="my-3.5 bg-[#f8fafc] border-2 border-zinc-900 rounded-lg py-2 px-3 flex items-center justify-center gap-2">
-                    <span id="rare-modal-plate-main" class="plate-font text-xl font-extrabold text-zinc-950">А777АА</span>
-                    <span class="w-[1.5px] h-5 bg-zinc-900"></span>
-                    <span id="rare-modal-plate-reg" class="plate-font text-base font-extrabold text-zinc-950">777</span>
+                <div class="my-3.5 bg-white border-2 border-[#141416] rounded-xl py-2 px-3 flex items-center justify-center gap-2.5 shadow-inner">
+                    <span id="rare-modal-plate-main" class="plate-font text-2xl font-bold text-[#141416]">А777АА</span>
+                    <span class="w-[2px] h-6 bg-[#141416]"></span>
+                    <span id="rare-modal-plate-reg" class="plate-font text-xl font-bold text-[#141416]">777</span>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 mt-4">
-                    <button id="rare-modal-keep-btn" onclick="handleRareModalKeep()" class="tap-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold bg-violet-600 text-white hover:bg-violet-500 shadow-[0_4px_14px_rgba(124,58,237,0.35)]">
+                    <button id="rare-modal-keep-btn" onclick="handleRareModalKeep()" class="tap-btn py-2.5 px-2.5 rounded-xl text-xs font-bold bg-violet-600 text-white hover:bg-violet-500 shadow-[0_4px_14px_rgba(124,58,237,0.35)]">
                         В гараж
                     </button>
-                    <button id="rare-modal-sell-btn" onclick="handleRareModalConfirmSell()" class="tap-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold bg-[#1e1a2e] text-zinc-200 border border-violet-500/25 hover:bg-rose-950/50 hover:text-rose-200 hover:border-rose-500/35">
+                    <button id="rare-modal-sell-btn" onclick="handleRareModalConfirmSell()" class="tap-btn py-2.5 px-2.5 rounded-xl text-xs font-bold bg-[#1e1a2e] text-zinc-200 border border-violet-500/25 hover:bg-rose-950/50 hover:text-rose-200 hover:border-rose-500/35">
                         Продать
                     </button>
                 </div>
@@ -528,14 +837,14 @@
         </div>
 
         <!-- Модальное окно предпросмотра Canvas-эффектов -->
-        <div id="demo-effects-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[3px] flex items-center justify-center p-5">
-            <div class="modal-card-enter bg-[#131120] rounded-2xl max-w-[340px] w-full p-5 shadow-[0_24px_60px_rgba(0,0,0,0.9)] border border-violet-500/35">
+        <div id="demo-effects-modal" class="hidden fixed inset-0 z-50 bg-black/78 backdrop-blur-[3px] flex items-center justify-center p-5">
+            <div class="modal-card-enter bg-[#131122] rounded-2xl max-w-[340px] w-full p-5 shadow-[0_24px_60px_rgba(0,0,0,0.9)] border border-violet-500/35">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-bold text-white">Эффекты выпадения</h3>
                     <button onclick="closeDemoEffectsModal()" class="text-zinc-400 hover:text-white text-xs px-2 py-1">Закрыть</button>
                 </div>
                 <p class="text-xs text-zinc-400 mt-1 mb-3.5">
-                    Нажмите на редкость, чтобы запустить её салют или космическое сияние на экране:
+                    Проверьте салюты и космическое сияние высоких редкостей:
                 </p>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="triggerCelebration('legendary'); closeDemoEffectsModal();" class="tap-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/35 hover:bg-amber-500/25">
@@ -555,11 +864,11 @@
         </div>
 
         <!-- Модальное окно сброса прогресса -->
-        <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[3px] flex items-center justify-center p-5">
-            <div class="modal-card-enter bg-[#131120] rounded-2xl max-w-[320px] w-full p-5 shadow-[0_24px_60px_rgba(0,0,0,0.9)] border border-violet-500/30">
+        <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/78 backdrop-blur-[3px] flex items-center justify-center p-5">
+            <div class="modal-card-enter bg-[#131122] rounded-2xl max-w-[320px] w-full p-5 shadow-[0_24px_60px_rgba(0,0,0,0.9)] border border-violet-500/30">
                 <h3 class="text-base font-bold text-white">Сбросить прогресс?</h3>
                 <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">
-                    Баланс вернётся к 15 000 ₽, а гараж и улучшения будут обнулены.
+                    Баланс, изумруды, накопленный почасовой доход, гараж, рамки и задания будут сброшены.
                 </p>
                 <div class="grid grid-cols-2 gap-2 mt-4">
                     <button onclick="closeResetModal()" class="tap-btn py-2.5 rounded-xl text-xs font-semibold bg-[#1e1a2e] text-zinc-300 hover:bg-violet-500/15">
@@ -576,138 +885,322 @@
 
     <script>
         // ==========================================
-        // 1. КОНФИГУРАЦИЯ РЕДКОСТЕЙ, ТАРИФОВ И ГОСТ РФ
+        // 1. СПРАВОЧНИКИ НОМЕРОВ РФ, РАМОК, ЗАДАНИЙ И РЕЙТИНГА
         // ==========================================
         const PLATE_LETTERS = ['А', 'В', 'Е', 'К', 'М', 'Н', 'О', 'Р', 'С', 'Т', 'У', 'Х'];
-        const REGULAR_REGIONS = ['77', '97', '99', '777', '799', '78', '98', '178', '50', '90', '750', '23', '93', '123', '66', '96', '116', '52', '63', '54', '61', '72'];
-        const PRESTIGE_REGIONS = ['77', '97', '99', '777', '78', '95', '05', '01', '88'];
-        const SPECIAL_SERIES_LIST = ['АМР', 'ЕКХ', 'ВОР', 'ММР', 'ООО', 'ААА', 'ККК', 'МММ', 'ССС', 'ХХХ'];
 
-        // 8 уровней редкости по экономике
+        // Разнообразные регионы РФ (включая Москву, МО, СПб, регионы и 3-значные коды)
+        const ALL_REGIONS = [
+            '77', '97', '99', '177', '197', '199', '777', '797', '799',
+            '50', '90', '150', '190', '750',
+            '78', '98', '178', '198',
+            '23', '93', '123',
+            '16', '116', '52', '63', '66', '96', '24', '61', '05', '95', '01'
+        ];
+
+        const PRESTIGE_REGIONS = ['77', '97', '99', '177', '199', '777', '78', '178', '95', '05'];
+
+        // Ценные и известные серии РФ
+        const SPECIAL_SERIES_CATALOG = [
+            { code: 'АМР', label: 'Серия АМР' },
+            { code: 'ЕКХ', label: 'Серия ЕКХ' },
+            { code: 'ААА', label: 'Тройные ААА' },
+            { code: 'МММ', label: 'Тройные МММ' },
+            { code: 'ООО', label: 'Тройные ООО' },
+            { code: 'ССС', label: 'Тройные ССС' },
+            { code: 'ХХХ', label: 'Тройные ХХХ' },
+            { code: 'ВОР', label: 'Серия ВОР' },
+            { code: 'ККК', label: 'Тройные ККК' },
+            { code: 'ТТТ', label: 'Тройные ТТТ' },
+            { code: 'ММО', label: 'Серия ММО' },
+            { code: 'АМО', label: 'Серия АМО' },
+            { code: 'СКС', label: 'Серия СКС' },
+            { code: 'КРА', label: 'Серия КРА' },
+            { code: 'АРО', label: 'Серия АРО' }
+        ];
+
+        const MEMORABLE_DIGITS = [
+            '100', '200', '300', '400', '500', '600', '700', '800', '900',
+            '111', '222', '333', '444', '555', '666', '777', '888', '999',
+            '123', '234', '345', '456', '567', '678', '789', '321', '987',
+            '505', '575', '707', '808', '909', '001', '007', '077'
+        ];
+
+        // 8 уровней редкости
         const RARITIES = [
             {
                 id: 'common',
                 name: 'Обычный',
-                minPrice: 800,
-                maxPrice: 2200,
+                minPrice: 1200,
+                maxPrice: 3200,
                 defaultAutoSell: true,
                 badgeClass: 'bg-slate-800/90 text-slate-300 border border-slate-700/70'
             },
             {
                 id: 'uncommon',
                 name: 'Необычный',
-                minPrice: 2800,
-                maxPrice: 8500,
-                defaultAutoSell: true,
-                badgeClass: 'bg-indigo-950/90 text-indigo-300 border border-indigo-500/30'
+                minPrice: 4800,
+                maxPrice: 14000,
+                defaultAutoSell: false,
+                badgeClass: 'bg-indigo-950/90 text-indigo-300 border border-indigo-500/35'
             },
             {
                 id: 'rare',
                 name: 'Редкий',
-                minPrice: 15000,
-                maxPrice: 65000,
+                minPrice: 28000,
+                maxPrice: 110000,
                 defaultAutoSell: false,
-                badgeClass: 'bg-blue-950/90 text-blue-300 border border-blue-400/40'
+                badgeClass: 'bg-blue-950/90 text-blue-300 border border-blue-400/45'
             },
             {
                 id: 'epic',
                 name: 'Эпический',
-                minPrice: 120000,
-                maxPrice: 380000,
+                minPrice: 180000,
+                maxPrice: 540000,
                 defaultAutoSell: false,
-                badgeClass: 'bg-purple-600/30 text-purple-200 border border-purple-400/50 shadow-[0_0_12px_rgba(168,85,247,0.25)]'
+                badgeClass: 'bg-purple-600/30 text-purple-200 border border-purple-400/50 shadow-[0_0_12px_rgba(168,85,247,0.28)]'
             },
             {
                 id: 'legendary',
                 name: 'Легендарный',
-                minPrice: 500000,
-                maxPrice: 1400000,
+                minPrice: 750000,
+                maxPrice: 2100000,
                 defaultAutoSell: false,
-                badgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-400/45 shadow-[0_0_14px_rgba(245,158,11,0.25)]'
+                badgeClass: 'bg-amber-500/22 text-amber-200 border border-amber-400/55 shadow-[0_0_16px_rgba(245,158,11,0.3)]'
             },
             {
                 id: 'emerald',
                 name: 'Изумрудный',
-                minPrice: 1600000,
-                maxPrice: 4200000,
+                minPrice: 2500000,
+                maxPrice: 6800000,
                 defaultAutoSell: false,
-                badgeClass: 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 shadow-[0_0_16px_rgba(16,185,129,0.28)]'
+                badgeClass: 'bg-emerald-500/22 text-emerald-200 border border-emerald-400/55 shadow-[0_0_18px_rgba(16,185,129,0.32)]'
             },
             {
                 id: 'ruby',
                 name: 'Рубиновый',
-                minPrice: 5000000,
-                maxPrice: 15000000,
+                minPrice: 7500000,
+                maxPrice: 22000000,
                 defaultAutoSell: false,
-                badgeClass: 'bg-rose-500/20 text-rose-300 border border-rose-400/50 shadow-[0_0_18px_rgba(244,63,94,0.3)]'
+                badgeClass: 'bg-rose-500/22 text-rose-200 border border-rose-400/55 shadow-[0_0_20px_rgba(244,63,94,0.35)]'
             },
             {
                 id: 'deity',
                 name: 'Божество',
-                minPrice: 25000000,
-                maxPrice: 80000000,
+                minPrice: 35000000,
+                maxPrice: 110000000,
                 defaultAutoSell: false,
-                badgeClass: 'bg-gradient-to-r from-violet-600/35 via-fuchsia-600/30 to-amber-500/30 text-fuchsia-200 border border-fuchsia-400/55 shadow-[0_0_22px_rgba(192,132,252,0.4)]'
+                badgeClass: 'bg-gradient-to-r from-violet-600/40 via-fuchsia-600/35 to-amber-500/35 text-fuchsia-100 border border-fuchsia-300/60 shadow-[0_0_24px_rgba(232,121,249,0.45)]'
             }
         ];
 
-        // 3 тарифа крутки с базовыми весами 8 редкостей
+        // Рамки/венки с покупкой и бонусами
+        const PROFILE_FRAMES = [
+            {
+                id: 'none',
+                name: 'Базовая',
+                price: 0,
+                ringClass: 'frame-style-none',
+                crestIcon: '○',
+                bonusText: 'Без бонуса',
+                hourlyBoost: 0,
+                luckBoost: 0,
+                valueBoost: 0
+            },
+            {
+                id: 'bronze-wreath',
+                name: 'Бронзовый Венок III',
+                price: 18000,
+                ringClass: 'frame-style-bronze-wreath',
+                crestIcon: '🥉',
+                bonusText: '+12% почасовой доход',
+                hourlyBoost: 0.12,
+                luckBoost: 1,
+                valueBoost: 0.05
+            },
+            {
+                id: 'silver-laurel',
+                name: 'Серебряный Лавр II',
+                price: 65000,
+                ringClass: 'frame-style-silver-laurel',
+                crestIcon: '🥈',
+                bonusText: '+22% почасовой и +2 удачи',
+                hourlyBoost: 0.22,
+                luckBoost: 2,
+                valueBoost: 0.10
+            },
+            {
+                id: 'gold-crown',
+                name: 'Золотая Корона I',
+                price: 240000,
+                ringClass: 'frame-style-gold-crown',
+                crestIcon: '👑',
+                bonusText: '+40% почасовой и +18% цена',
+                hourlyBoost: 0.40,
+                luckBoost: 4,
+                valueBoost: 0.18
+            },
+            {
+                id: 'emerald-aura',
+                name: 'Изумрудный Венец',
+                price: 900000,
+                ringClass: 'frame-style-emerald-aura',
+                crestIcon: '🌿',
+                bonusText: '+65% почасовой и +6 удачи',
+                hourlyBoost: 0.65,
+                luckBoost: 6,
+                valueBoost: 0.28
+            },
+            {
+                id: 'ruby-crest',
+                name: 'Рубиновый Герб',
+                price: 3500000,
+                ringClass: 'frame-style-ruby-crest',
+                crestIcon: '🔥',
+                bonusText: '+100% почасовой и +45% цена',
+                hourlyBoost: 1.00,
+                luckBoost: 8,
+                valueBoost: 0.45
+            },
+            {
+                id: 'deity-halo',
+                name: 'Ореол Божества',
+                price: 14000000,
+                ringClass: 'frame-style-deity-halo',
+                crestIcon: '✦',
+                bonusText: '+160% почасовой и +12 удачи',
+                hourlyBoost: 1.60,
+                luckBoost: 12,
+                valueBoost: 0.75
+            }
+        ];
+
         const SPIN_TIERS = [
             {
                 id: 0,
                 name: 'Обычный',
-                cost: 1500,
-                weights: [5400, 2900, 1250, 340, 82, 22, 5, 1]
+                cost: 1200,
+                weights: [3700, 3150, 2000, 760, 260, 88, 29, 13]
             },
             {
                 id: 1,
                 name: 'Редкий',
-                cost: 50000,
-                weights: [2200, 3100, 2800, 1300, 420, 135, 37, 8]
+                cost: 35000,
+                weights: [1150, 2150, 2900, 2150, 1020, 410, 160, 60]
             },
             {
                 id: 2,
                 name: 'Спец',
-                cost: 600000,
-                weights: [800, 1600, 2700, 2500, 1450, 630, 240, 80]
+                cost: 400000,
+                weights: [320, 900, 1900, 2650, 2100, 1200, 560, 370]
             }
         ];
 
-        // Улучшения
         const UPGRADES_CONFIG = [
             {
                 id: 'luck',
                 title: 'Фарт МРЭО',
-                desc: 'Смещает шансы в сторону высоких редкостей',
-                baseCost: 8000,
-                costMult: 1.75,
-                maxLevel: 15
+                desc: 'Повышает шанс Редких, Легендарных и высших номеров',
+                baseCost: 5000,
+                costMult: 1.55,
+                maxLevel: 25
             },
             {
                 id: 'valuation',
                 title: 'Оценка номеров',
-                desc: 'Увеличивает цену продажи и доход гаража на +12% за уровень',
-                baseCost: 6500,
-                costMult: 1.65,
-                maxLevel: 20
+                desc: 'Увеличивает цену номеров и почасовой доход на +15% за уровень',
+                baseCost: 4500,
+                costMult: 1.50,
+                maxLevel: 30
+            },
+            {
+                id: 'hourly',
+                title: 'Почасовой поток',
+                desc: 'Добавляет +6 000 ₽/ч базового почасового накопления за уровень',
+                baseCost: 8000,
+                costMult: 1.55,
+                maxLevel: 25
             },
             {
                 id: 'capacity',
                 title: 'Расширение гаража',
-                desc: 'Добавляет +4 слота для хранения номеров',
-                baseCost: 10000,
-                costMult: 1.85,
-                maxLevel: 12
+                desc: 'Добавляет +4 места для номеров в гараже',
+                baseCost: 7000,
+                costMult: 1.60,
+                maxLevel: 20
             }
         ];
 
-        const STORAGE_KEY = 'nomera_rf_save_v1';
-        const PASSIVE_INTERVAL_MS = 5000;
-        const IMPULSE_COOLDOWN_MS = 45000;
-        const IMPULSE_REWARD = 2500;
+        // Задания на получение Изумрудов (💎)
+        const QUESTS_CONFIG = [
+            {
+                id: 'spins_50',
+                title: 'Разминка на слоте',
+                desc: 'Сделайте 50 круток номеров',
+                target: 50,
+                rewardGems: 5,
+                statKey: 'totalSpins'
+            },
+            {
+                id: 'spins_1000',
+                title: 'Марафон 1000 круток',
+                desc: 'Покрутите рулетку 1000 раз',
+                target: 1000,
+                rewardGems: 35,
+                statKey: 'totalSpins'
+            },
+            {
+                id: 'rare_plus_15',
+                title: 'Охотник за редкостями',
+                desc: 'Выбейте 15 номеров редкости «Редкий» или выше',
+                target: 15,
+                rewardGems: 10,
+                statKey: 'rareOrAboveCount'
+            },
+            {
+                id: 'rare_plus_50',
+                title: 'Коллекционер 50 редких+',
+                desc: 'Выбейте 50 номеров редкости «Редкий» или выше',
+                target: 50,
+                rewardGems: 40,
+                statKey: 'rareOrAboveCount'
+            },
+            {
+                id: 'trades_5',
+                title: 'Деловой обмен',
+                desc: 'Совершите 5 обменов с другими игроками',
+                target: 5,
+                rewardGems: 15,
+                statKey: 'tradesCompleted'
+            },
+            {
+                id: 'customs_3',
+                title: 'Мастер коррекции',
+                desc: 'Измените цифру, букву или регион в номере 3 раза',
+                target: 3,
+                rewardGems: 12,
+                statKey: 'customizationsCount'
+            }
+        ];
+
+        // Игроки для рейтинга
+        const RIVALS_BASE = [
+            { id: 'r1', tag: '[VAG]', name: 'aqmalreal', plate: 'АМР777', reg: '777', basePower: 48000000, platesCount: 53, frameClass: 'frame-style-gold-crown', badge: '1' },
+            { id: 'r2', tag: '[VAG]', name: 'Алексей', plate: 'ЕКХ001', reg: '97', basePower: 29500000, platesCount: 38, frameClass: 'frame-style-silver-laurel', badge: '2' },
+            { id: 'r3', tag: '[SEX]', name: 'Вадим', plate: 'Х777ХХ', reg: '77', basePower: 16200000, platesCount: 29, frameClass: 'frame-style-bronze-wreath', badge: '3' },
+            { id: 'r4', tag: '[MREO]', name: 'Денис К.', plate: 'О505ОО', reg: '199', basePower: 7400000, platesCount: 21, frameClass: 'frame-style-emerald-aura', badge: '4' },
+            { id: 'r5', tag: '[VIP]', name: 'Марина', plate: 'С888СС', reg: '78', basePower: 2800000, platesCount: 16, frameClass: 'frame-style-ruby-crest', badge: '5' },
+            { id: 'r6', tag: '[RUS]', name: 'Тимур', plate: 'К123КК', reg: '116', basePower: 950000, platesCount: 11, frameClass: 'frame-style-none', badge: '6' },
+            { id: 'r7', tag: '[PRO]', name: 'Артём', plate: 'В333ВВ', reg: '50', basePower: 320000, platesCount: 7, frameClass: 'frame-style-none', badge: '7' }
+        ];
+
+        const STORAGE_KEY = 'nomera_rf_rusnumberspin_v1';
+        const CUSTOMIZE_COST_GEMS = 3;
+        const IMPULSE_COOLDOWN_MS = 35000;
+        const IMPULSE_REWARD = 4500;
 
         // ==========================================
-        // 2. СОСТОЯНИЕ ИГРЫ (ЕДИНЫЙ ИСТОЧНИК ПРАВДЫ)
+        // 2. СОСТОЯНИЕ ИГРЫ И СОХРАНЕНИЕ
         // ==========================================
         function getDefaultAutoSell() {
             const map = {};
@@ -718,8 +1211,14 @@
         }
 
         function createInitialState() {
+            const now = Date.now();
             return {
-                balance: 15000,
+                playerName: 'Игрок #1',
+                clanTag: '[RUS]',
+                balance: 35000,
+                gems: 15,
+                hourlyAccrued: 0,
+                lastHourlyTickAt: now,
                 selectedTier: 0,
                 turboMode: false,
                 soundEnabled: true,
@@ -727,52 +1226,110 @@
                 upgrades: {
                     luck: 0,
                     valuation: 0,
+                    hourly: 0,
                     capacity: 0
                 },
-                garage: [],
+                ownedFrames: ['none'],
+                equippedFrame: 'none',
+                garage: [
+                    {
+                        id: 'starter_1',
+                        l1: 'Е',
+                        l23: 'АВ',
+                        mainText: 'Е575АВ',
+                        digits: '575',
+                        region: '777',
+                        rarityIndex: 2,
+                        rarityId: 'rare',
+                        rarityName: 'Редкий',
+                        reason: 'Зеркальный код 575 • Регион 777',
+                        price: 54000,
+                        passivePerTick: 240
+                    }
+                ],
                 totalSpins: 0,
-                bestDropPrice: 0,
+                rareOrAboveCount: 0,
+                tradesCompleted: 0,
+                customizationsCount: 0,
+                claimedQuests: [],
+                bestDropPrice: 54000,
                 combo: 0,
-                lastImpulseAt: 0
+                lastImpulseAt: 0,
+                tradeOffers: [],
+                tradeHistory: []
             };
         }
 
         let state = loadState();
         let isSpinning = false;
         let spinIntervalId = null;
+        let spinToken = 0; // Защита асинхронных таймеров крутки/салютов при сбросе
         let pendingRarePlate = null;
         let rareDropsLog = [];
-        let passiveTickElapsed = 0;
+        let customizeMode = 'digit';
+        let socialSubtab = 'quests';
         let toastTimeoutId = null;
+        let saveBadgeTimeoutId = null;
 
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return createInitialState();
+                if (!raw) {
+                    const fresh = createInitialState();
+                    fresh.tradeOffers = generateTradeOffersPool();
+                    return fresh;
+                }
                 const parsed = JSON.parse(raw);
                 const def = createInitialState();
+                const owned = Array.isArray(parsed.ownedFrames) && parsed.ownedFrames.length > 0
+                    ? Array.from(new Set(['none', ...parsed.ownedFrames]))
+                    : ['none'];
+                const equipped = owned.includes(parsed.equippedFrame) ? parsed.equippedFrame : 'none';
+                const offers = Array.isArray(parsed.tradeOffers) && parsed.tradeOffers.length > 0
+                    ? parsed.tradeOffers
+                    : generateTradeOffersPool();
+
                 return {
                     ...def,
                     ...parsed,
                     autoSell: { ...def.autoSell, ...(parsed.autoSell || {}) },
                     upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
-                    garage: Array.isArray(parsed.garage) ? parsed.garage : []
+                    ownedFrames: owned,
+                    equippedFrame: equipped,
+                    garage: Array.isArray(parsed.garage) ? parsed.garage : def.garage,
+                    claimedQuests: Array.isArray(parsed.claimedQuests) ? parsed.claimedQuests : [],
+                    tradeOffers: offers,
+                    tradeHistory: Array.isArray(parsed.tradeHistory) ? parsed.tradeHistory : []
                 };
             } catch (err) {
-                return createInitialState();
+                const fresh = createInitialState();
+                fresh.tradeOffers = generateTradeOffersPool();
+                return fresh;
             }
         }
 
         function saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                flashSaveBadge();
             } catch (err) {
-                // Игнорируем ошибки квоты хранилища в приватном режиме
+                // Игнорируем ошибки хранилища
             }
         }
 
+        function flashSaveBadge() {
+            const badge = document.getElementById('save-status-badge');
+            if (!badge) return;
+            badge.textContent = 'Сохранено';
+            badge.className = 'px-1.5 py-0.5 rounded-md text-[9px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 shrink-0 transition';
+            if (saveBadgeTimeoutId) clearTimeout(saveBadgeTimeoutId);
+            saveBadgeTimeoutId = setTimeout(() => {
+                badge.className = 'px-1.5 py-0.5 rounded-md text-[9px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 shrink-0 transition';
+            }, 1200);
+        }
+
         // ==========================================
-        // 3. ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API)
+        // 3. ЗВУКИ ИГРЫ (WEB AUDIO API)
         // ==========================================
         let audioCtx = null;
 
@@ -789,51 +1346,110 @@
             return audioCtx;
         }
 
-        function playTone(freq, duration, type = 'sine', volume = 0.06, delay = 0) {
+        function playSpinReelTick(progressRatio = 0) {
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+
+                const osc = ctx.createOscillator();
+                const filter = ctx.createBiquadFilter();
+                const gain = ctx.createGain();
+
+                osc.type = 'triangle';
+                const startFreq = 260 + progressRatio * 90;
+                const endFreq = 95;
+                osc.frequency.setValueAtTime(startFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.032);
+
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(720 + progressRatio * 340, now);
+                filter.Q.setValueAtTime(2.2, now);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(0.036, now + 0.004);
+                gain.gain.exponentialRampToValueAtTime(0.0006, now + 0.036);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.04);
+            } catch (err) {
+                // Игнорируем ошибки аудио
+            }
+        }
+
+        function playSoftNote(freq, duration = 0.22, type = 'sine', volume = 0.045, delay = 0, cutoff = 1800) {
             try {
                 const ctx = getAudioContext();
                 if (!ctx) return;
                 const now = ctx.currentTime + delay;
+
                 const osc = ctx.createOscillator();
+                const filter = ctx.createBiquadFilter();
                 const gain = ctx.createGain();
+
                 osc.type = type;
                 osc.frequency.setValueAtTime(freq, now);
-                gain.gain.setValueAtTime(volume, now);
-                gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-                osc.connect(gain);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(cutoff, now);
+                filter.Q.setValueAtTime(0.8, now);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
+
+                osc.connect(filter);
+                filter.connect(gain);
                 gain.connect(ctx.destination);
+
                 osc.start(now);
-                osc.stop(now + duration + 0.01);
+                osc.stop(now + duration + 0.02);
             } catch (err) {
-                // Игнорируем ограничения аудио
+                // Игнорируем ошибки аудио
             }
         }
 
-        function playTickSound() {
-            playTone(320 + Math.random() * 140, 0.035, 'triangle', 0.03);
+        function playAnticipationSound() {
+            playSoftNote(440, 0.28, 'triangle', 0.038, 0, 1200);
+            playSoftNote(554.37, 0.32, 'triangle', 0.042, 0.14, 1450);
+            playSoftNote(659.25, 0.45, 'sine', 0.048, 0.28, 1750);
         }
 
         function playDropSound(rarityId) {
             if (rarityId === 'deity') {
-                [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
-                    playTone(f, 0.35, 'triangle', 0.08, idx * 0.07);
+                const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+                notes.forEach((f, idx) => {
+                    playSoftNote(f, 0.55, 'sine', 0.055, idx * 0.075, 2800);
+                    playSoftNote(f * 0.5, 0.65, 'triangle', 0.03, idx * 0.075, 1400);
                 });
-            } else if (rarityId === 'ruby' || rarityId === 'emerald' || rarityId === 'legendary') {
-                [440, 554.37, 659.25, 880].forEach((f, idx) => {
-                    playTone(f, 0.22, 'sine', 0.065, idx * 0.055);
+            } else if (rarityId === 'ruby') {
+                [587.33, 739.99, 880.0, 1174.66].forEach((f, idx) => {
+                    playSoftNote(f, 0.42, 'sine', 0.052, idx * 0.065, 2400);
+                });
+            } else if (rarityId === 'emerald') {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+                    playSoftNote(f, 0.4, 'sine', 0.05, idx * 0.065, 2300);
+                });
+            } else if (rarityId === 'legendary') {
+                [493.88, 622.25, 739.99, 987.77].forEach((f, idx) => {
+                    playSoftNote(f, 0.38, 'triangle', 0.048, idx * 0.06, 2100);
                 });
             } else if (rarityId === 'epic' || rarityId === 'rare') {
-                [392, 493.88, 587.33].forEach((f, idx) => {
-                    playTone(f, 0.14, 'triangle', 0.05, idx * 0.045);
+                [440, 554.37, 659.25].forEach((f, idx) => {
+                    playSoftNote(f, 0.24, 'sine', 0.04, idx * 0.055, 1800);
                 });
             } else {
-                playTone(260, 0.08, 'sine', 0.04);
+                playSoftNote(392, 0.12, 'sine', 0.025, 0, 1200);
             }
         }
 
         function playCoinSound() {
-            playTone(784, 0.08, 'sine', 0.05, 0);
-            playTone(1046.5, 0.12, 'sine', 0.05, 0.06);
+            playSoftNote(659.25, 0.14, 'sine', 0.038, 0, 1900);
+            playSoftNote(987.77, 0.2, 'sine', 0.04, 0.07, 2200);
         }
 
         function toggleSound() {
@@ -857,33 +1473,48 @@
         }
 
         // ==========================================
-        // 4. ГЕНЕРАЦИЯ НОМЕРА, ШАНСЫ И ЭКОНОМИКА
+        // 4. ГЕНЕРАЦИЯ НОМЕРОВ РФ, РАМОК И ПОЧАСОВОЙ ДОХОД
         // ==========================================
         function formatRub(num) {
             return Math.round(Number(num) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
         }
 
+        function getEquippedFrameObj() {
+            const frameId = (typeof state !== 'undefined' && state && state.equippedFrame) ? state.equippedFrame : 'none';
+            return PROFILE_FRAMES.find(f => f.id === frameId) || PROFILE_FRAMES[0];
+        }
+
         function getGarageCapacity() {
-            return 12 + (state.upgrades.capacity || 0) * 4;
+            const capLvl = (typeof state !== 'undefined' && state && state.upgrades && state.upgrades.capacity) ? state.upgrades.capacity : 0;
+            return 16 + capLvl * 4;
         }
 
         function getValuationMultiplier() {
-            return 1 + (state.upgrades.valuation || 0) * 0.12;
+            const frame = getEquippedFrameObj();
+            const valLvl = (typeof state !== 'undefined' && state && state.upgrades && state.upgrades.valuation) ? state.upgrades.valuation : 0;
+            return (1 + valLvl * 0.15) * (1 + (frame.valueBoost || 0));
+        }
+
+        // Почасовой доход (₽ в час): база + бонус от гаража + прокачка + бонус рамки
+        function getHourlyIncomeRate() {
+            const frame = getEquippedFrameObj();
+            const garageContribution = state.garage.reduce((sum, item) => sum + (item.passivePerTick || 120) * 45, 0);
+            const upgradeBonus = (state.upgrades.hourly || 0) * 6000;
+            const baseHourly = 12000 + garageContribution + upgradeBonus;
+            const valMult = 1 + (state.upgrades.valuation || 0) * 0.12;
+            const frameMult = 1 + (frame.hourlyBoost || 0);
+            return Math.round(baseHourly * valMult * frameMult);
         }
 
         function getAdjustedWeights(tierIndex) {
             const tier = SPIN_TIERS[tierIndex] || SPIN_TIERS[0];
-            const luckLvl = state.upgrades.luck || 0;
-            const luckFactor = 1 + luckLvl * 0.14;
+            const frame = getEquippedFrameObj();
+            const totalLuck = (state.upgrades.luck || 0) + (frame.luckBoost || 0);
+            const luckFactor = 1 + totalLuck * 0.15;
 
-            // Усиливаем редкие и топовые редкости (индексы 2..7), снижая долю обычных (0)
             const raw = tier.weights.map((w, idx) => {
-                if (idx === 0) {
-                    return Math.max(120, w / (1 + luckLvl * 0.12));
-                }
-                if (idx === 1) {
-                    return w * (1 + luckLvl * 0.04);
-                }
+                if (idx === 0) return Math.max(80, w / (1 + totalLuck * 0.14));
+                if (idx === 1) return w * (1 + totalLuck * 0.06);
                 const exponent = 1 + (idx - 1) * 0.14;
                 return w * Math.pow(luckFactor, exponent);
             });
@@ -914,80 +1545,21 @@
             return Math.floor(Math.random() * (max - min + 1)) + min;
         }
 
-        function generatePlateForRarity(rarityIndex) {
+        function buildPlateObj({ l1, l2, l3, digits, region, rarityIndex, reason, customPrice }) {
             const rarity = RARITIES[rarityIndex] || RARITIES[0];
-            let l1 = pickRandom(PLATE_LETTERS);
-            let l2 = pickRandom(PLATE_LETTERS);
-            let l3 = pickRandom(PLATE_LETTERS);
-            let digits = String(randInt(100, 999));
-            let region = pickRandom(REGULAR_REGIONS);
-            let reason = 'Стандартная серия';
-
-            if (rarity.id === 'common') {
-                digits = String(randInt(102, 987)).replace(/^(\d)\1\1$/, '124');
-                reason = 'Рядовая комбинация';
-            } else if (rarity.id === 'uncommon') {
-                const pair = randInt(1, 9);
-                digits = `${pair}${pair}${randInt(1, 9)}`;
-                region = pickRandom(['77', '97', '99', '78', '50', '116', '23', '66']);
-                reason = 'Парные цифры';
-            } else if (rarity.id === 'rare') {
-                const d = randInt(1, 9);
-                digits = `${d}0${d}`;
-                l2 = l1;
-                l3 = l1;
-                region = pickRandom(['77', '97', '99', '777', '78', '178']);
-                reason = 'Зеркальный код и одинаковые буквы';
-            } else if (rarity.id === 'epic') {
-                const d = pickRandom([1, 2, 3, 4, 5, 6, 8, 9]);
-                digits = `${d}${d}${d}`;
-                l2 = l1;
-                l3 = l1;
-                region = pickRandom(PRESTIGE_REGIONS);
-                reason = 'Тройка и три одинаковые буквы';
-            } else if (rarity.id === 'legendary') {
-                const series = pickRandom(SPECIAL_SERIES_LIST);
-                l1 = series[0];
-                l2 = series[1];
-                l3 = series[2];
-                digits = pickRandom(['777', '001', '007', '555', '888', '999']);
-                region = pickRandom(['77', '97', '99', '777', '95', '78']);
-                reason = `Особая серия ${series}`;
-            } else if (rarity.id === 'emerald') {
-                const series = pickRandom(['АМР', 'ЕКХ', 'ВОР', 'ААА']);
-                l1 = series[0];
-                l2 = series[1];
-                l3 = series[2];
-                digits = pickRandom(['777', '077', '097', '099', '001']);
-                region = pickRandom(['77', '97', '99', '777']);
-                reason = `Элитная серия ${series} • Регион`;
-            } else if (rarity.id === 'ruby') {
-                l1 = 'А';
-                l2 = 'М';
-                l3 = 'Р';
-                digits = '777';
-                region = pickRandom(['77', '97', '99', '777']);
-                reason = 'Рубиновый эталон АМР777';
-            } else if (rarity.id === 'deity') {
-                l1 = 'А';
-                l2 = 'М';
-                l3 = 'Р';
-                digits = '777';
-                region = '777';
-                reason = 'Абсолютный номер АМР 777 777';
-            }
-
-            const basePrice = randInt(rarity.minPrice, rarity.maxPrice);
+            const cleanDigits = String(digits).padStart(3, '0').slice(-3);
+            const cleanRegion = String(region);
+            const basePrice = customPrice || randInt(rarity.minPrice, rarity.maxPrice);
             const price = Math.round((basePrice * getValuationMultiplier()) / 50) * 50;
-            const passivePerTick = Math.max(25, Math.round((price * 0.018) / 5));
+            const passivePerTick = Math.max(50, Math.round((price * 0.024) / 5));
 
             return {
-                id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                id: `pl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                 l1,
                 l23: `${l2}${l3}`,
-                mainText: `${l1}${digits}${l2}${l3}`,
-                digits,
-                region,
+                mainText: `${l1}${cleanDigits}${l2}${l3}`,
+                digits: cleanDigits,
+                region: cleanRegion,
                 rarityIndex,
                 rarityId: rarity.id,
                 rarityName: rarity.name,
@@ -997,849 +1569,107 @@
             };
         }
 
+        function generatePlateForRarity(rarityIndex) {
+            const rarity = RARITIES[rarityIndex] || RARITIES[0];
+            let l1 = pickRandom(PLATE_LETTERS);
+            let l2 = pickRandom(PLATE_LETTERS);
+            let l3 = pickRandom(PLATE_LETTERS);
+            let digits = String(randInt(101, 989));
+            let region = pickRandom(ALL_REGIONS);
+            let reason = 'Стандартная комбинация';
+
+            if (rarity.id === 'common') {
+                digits = String(randInt(102, 988));
+                reason = `Серия ${l1}${l2}${l3} • Регион ${region}`;
+            } else if (rarity.id === 'uncommon') {
+                const mode = randInt(0, 2);
+                if (mode === 0) {
+                    digits = pickRandom(['100', '200', '300', '400', '500', '600', '700', '800', '900']);
+                    reason = `Ровная сотня ${digits}`;
+                } else if (mode === 1) {
+                    digits = pickRandom(['123', '234', '345', '456', '567', '678', '789', '321']);
+                    reason = `Последовательность ${digits}`;
+                } else {
+                    const p = randInt(1, 9);
+                    digits = `${p}${p}${randInt(1, 9)}`;
+                    reason = `Парные цифры ${digits}`;
+                }
+            } else if (rarity.id === 'rare') {
+                const mode = randInt(0, 2);
+                if (mode === 0) {
+                    const a = randInt(1, 9);
+                    const b = randInt(0, 9);
+                    digits = `${a}${b}${a}`;
+                    reason = `Зеркальный код ${digits}`;
+                } else if (mode === 1) {
+                    digits = pickRandom(MEMORABLE_DIGITS);
+                    l2 = l1;
+                    reason = `Красивый код ${digits}`;
+                } else {
+                    const sp = pickRandom(SPECIAL_SERIES_CATALOG);
+                    l1 = sp.code[0]; l2 = sp.code[1]; l3 = sp.code[2];
+                    digits = String(randInt(101, 999));
+                    reason = `${sp.label}`;
+                }
+            } else if (rarity.id === 'epic') {
+                const mode = randInt(0, 2);
+                if (mode === 0) {
+                    const d = randInt(1, 9);
+                    digits = `${d}${d}${d}`;
+                    l2 = l1; l3 = l1;
+                    region = pickRandom(PRESTIGE_REGIONS);
+                    reason = `Полный триплет ${l1}${digits}${l1}${l1}`;
+                } else if (mode === 1) {
+                    const sp = pickRandom(SPECIAL_SERIES_CATALOG);
+                    l1 = sp.code[0]; l2 = sp.code[1]; l3 = sp.code[2];
+                    digits = pickRandom(['111', '222', '333', '555', '777', '888', '999', '505', '575']);
+                    region = pickRandom(PRESTIGE_REGIONS);
+                    reason = `${sp.label} + код ${digits}`;
+                } else {
+                    const regNum = pickRandom(['77', '97', '99', '78', '50', '23', '16']);
+                    digits = regNum.padStart(3, '0');
+                    region = regNum;
+                    reason = `Совпадение номера и региона ${regNum}`;
+                }
+            } else if (rarity.id === 'legendary') {
+                const sp = pickRandom(['АМР', 'ЕКХ', 'ААА', 'МММ', 'ООО', 'ССС', 'ХХХ', 'ВОР', 'ККК', 'ТТТ']);
+                l1 = sp[0]; l2 = sp[1]; l3 = sp[2];
+                digits = pickRandom(['001', '111', '333', '555', '777', '888', '999', '505']);
+                region = pickRandom(['77', '97', '99', '177', '777', '78', '95', '05']);
+                reason = `Легендарная серия ${sp} • ${digits}`;
+            } else if (rarity.id === 'emerald') {
+                const sp = pickRandom(['АМР', 'ЕКХ', 'ВОР', 'ААА', 'МММ', 'ООО']);
+                l1 = sp[0]; l2 = sp[1]; l3 = sp[2];
+                digits = pickRandom(['777', '888', '999', '001', '555']);
+                region = pickRandom(['77', '97', '99', '777', '78']);
+                reason = `Изумрудный статус ${sp}${digits} / ${region}`;
+            } else if (rarity.id === 'ruby') {
+                const sp = pickRandom(['АМР', 'ЕКХ', 'ВОР', 'МММ']);
+                l1 = sp[0]; l2 = sp[1]; l3 = sp[2];
+                digits = pickRandom(['777', '888', '001']);
+                region = pickRandom(['77', '97', '99', '777']);
+                reason = `Рубиновый эталон ${sp} ${digits}`;
+            } else if (rarity.id === 'deity') {
+                l1 = 'А'; l2 = 'М'; l3 = 'Р';
+                digits = pickRandom(['777', '888', '001']);
+                region = pickRandom(['777', '97', '77']);
+                reason = `Божественный номер ${l1}${l2}${l3} ${digits} • ${region}`;
+            }
+
+            return buildPlateObj({ l1, l2, l3, digits, region, rarityIndex, reason });
+        }
+
         function generateRandomRollingPlate() {
-            const l1 = pickRandom(PLATE_LETTERS);
-            const l2 = pickRandom(PLATE_LETTERS);
-            const l3 = pickRandom(PLATE_LETTERS);
-            const digits = String(randInt(100, 999));
-            const region = pickRandom(REGULAR_REGIONS);
-            return { l1, l23: `${l2}${l3}`, digits, region };
+            return {
+                l1: pickRandom(PLATE_LETTERS),
+                l23: `${pickRandom(PLATE_LETTERS)}${pickRandom(PLATE_LETTERS)}`,
+                digits: String(randInt(100, 999)),
+                region: pickRandom(ALL_REGIONS)
+            };
         }
 
-        // ==========================================
-        // 5. ЛОГИКА КРУТКИ, АВТОПРОДАЖИ И ГАРАЖА
-        // ==========================================
-        function setTier(idx) {
-            if (isSpinning || idx < 0 || idx >= SPIN_TIERS.length) return;
-            state.selectedTier = idx;
-            saveState();
-            renderTierButtons();
-            renderOddsTable();
-            updateSpinButtonState();
-        }
-
-        function toggleTurboMode() {
-            if (isSpinning) return;
-            state.turboMode = !state.turboMode;
-            saveState();
-            renderTurboButton();
-        }
-
-        function handleSpinClick() {
-            if (isSpinning) return;
-            const tier = SPIN_TIERS[state.selectedTier] || SPIN_TIERS[0];
-            if (state.balance < tier.cost) {
-                showToast('Недостаточно средств для выбранного тарифа');
-                return;
-            }
-
-            state.balance -= tier.cost;
-            state.totalSpins += 1;
-            isSpinning = true;
-            saveState();
-
-            renderBalance();
-            renderStats();
-            updateSpinButtonState();
-
-            const plateCard = document.getElementById('plate-card');
-            const badge = document.getElementById('rarity-badge');
-            const reasonEl = document.getElementById('plate-reason');
-
-            clearPlateRarityClasses(plateCard);
-            plateCard.classList.add('rolling');
-            badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-500/15 text-violet-200 border border-violet-500/30';
-            badge.textContent = 'Подбор серии...';
-            reasonEl.textContent = 'Сканирование базы ГИБДД';
-
-            const duration = state.turboMode ? 360 : 1050;
-            const tickDelay = state.turboMode ? 45 : 70;
-            const startTime = Date.now();
-
-            spinIntervalId = setInterval(() => {
-                const mock = generateRandomRollingPlate();
-                renderPlateFaces(mock);
-                playTickSound();
-
-                if (Date.now() - startTime >= duration) {
-                    clearInterval(spinIntervalId);
-                    spinIntervalId = null;
-                    finalizeSpinResult(tier);
-                }
-            }, tickDelay);
-        }
-
-        function finalizeSpinResult(tier) {
-            const rarityIndex = rollRarityIndex(tier.id);
-            const plate = generatePlateForRarity(rarityIndex);
-
-            renderPlateFaces(plate);
-            applyPlateRarityVisuals(plate);
-            triggerSheenAnimation();
-
-            if (plate.price > state.bestDropPrice) {
-                state.bestDropPrice = plate.price;
-            }
-
-            if (rarityIndex >= 2) {
-                state.combo += 1;
-                pushRareDropTicker(plate);
-            } else {
-                state.combo = 0;
-            }
-
-            playDropSound(plate.rarityId);
-            if (['legendary', 'emerald', 'ruby', 'deity'].includes(plate.rarityId)) {
-                triggerCelebration(plate.rarityId);
-                pulseAppShell();
-            }
-
-            const shouldAutoSell = Boolean(state.autoSell[plate.rarityId]);
-            const garageFull = state.garage.length >= getGarageCapacity();
-
-            if (shouldAutoSell) {
-                state.balance += plate.price;
-                spawnFloatingIncome(`+${formatRub(plate.price)} ₽`);
-                showToast(`Автопродажа (${plate.rarityName}): +${formatRub(plate.price)} ₽`);
-                isSpinning = false;
-                saveState();
-                renderAll();
-                return;
-            }
-
-            if (garageFull) {
-                isSpinning = false;
-                openRareModal(plate, true);
-                saveState();
-                renderAll();
-                return;
-            }
-
-            // По умолчанию оставляем в гараже или открываем окно подтверждения, если редкость не на автопродаже
-            isSpinning = false;
-            openRareModal(plate, false);
-            saveState();
-            renderAll();
-        }
-
-        function openRareModal(plate, isGarageFull) {
-            pendingRarePlate = { plate, isGarageFull };
-            const modal = document.getElementById('rare-sell-modal');
-            const rarity = RARITIES[plate.rarityIndex] || RARITIES[0];
-
-            const badge = document.getElementById('rare-modal-badge');
-            badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${rarity.badgeClass}`;
-            badge.textContent = rarity.name;
-
-            document.getElementById('rare-modal-reason').textContent = plate.reason;
-            document.getElementById('rare-modal-plate-main').textContent = plate.mainText;
-            document.getElementById('rare-modal-plate-reg').textContent = plate.region;
-
-            const keepBtn = document.getElementById('rare-modal-keep-btn');
-            const sellBtn = document.getElementById('rare-modal-sell-btn');
-            const desc = document.getElementById('rare-modal-desc');
-
-            sellBtn.textContent = `Продать • ${formatRub(plate.price)} ₽`;
-
-            if (isGarageFull) {
-                desc.textContent = `Гараж заполнен (${state.garage.length}/${getGarageCapacity()}). Освободите место или продайте номер за ${formatRub(plate.price)} ₽.`;
-                keepBtn.disabled = true;
-                keepBtn.classList.add('opacity-40', 'cursor-not-allowed');
-            } else {
-                desc.textContent = `Доход в гараже: +${formatRub(plate.passivePerTick)} ₽ / 5с. Продажа принесёт ${formatRub(plate.price)} ₽.`;
-                keepBtn.disabled = false;
-                keepBtn.classList.remove('opacity-40', 'cursor-not-allowed');
-            }
-
-            modal.classList.remove('hidden');
-        }
-
-        function closeRareModal() {
-            document.getElementById('rare-sell-modal').classList.add('hidden');
-            pendingRarePlate = null;
-        }
-
-        function handleRareModalKeep() {
-            if (!pendingRarePlate || pendingRarePlate.isGarageFull) return;
-            const { plate } = pendingRarePlate;
-            if (state.garage.length >= getGarageCapacity()) {
-                showToast('Гараж переполнен!');
-                return;
-            }
-            state.garage.unshift(plate);
-            playCoinSound();
-            showToast(`Номер ${plate.mainText} ${plate.region} добавлен в гараж`);
-            closeRareModal();
-            saveState();
-            renderAll();
-        }
-
-        function handleRareModalConfirmSell() {
-            if (!pendingRarePlate) return;
-            const { plate } = pendingRarePlate;
-            state.balance += plate.price;
-            playCoinSound();
-            spawnFloatingIncome(`+${formatRub(plate.price)} ₽`);
-            showToast(`Продано за ${formatRub(plate.price)} ₽`);
-            closeRareModal();
-            saveState();
-            renderAll();
-        }
-
-        function sellGaragePlate(plateId) {
-            const idx = state.garage.findIndex(item => item.id === plateId);
-            if (idx === -1) return;
-            const [removed] = state.garage.splice(idx, 1);
-            state.balance += removed.price;
-            playCoinSound();
-            spawnFloatingIncome(`+${formatRub(removed.price)} ₽`);
-            saveState();
-            renderAll();
-        }
-
-        function sellAllCommons() {
-            const commons = state.garage.filter(item => item.rarityId === 'common' || item.rarityId === 'uncommon');
-            if (commons.length === 0) {
-                showToast('В гараже нет обычных или необычных номеров');
-                return;
-            }
-            const totalGain = commons.reduce((sum, item) => sum + item.price, 0);
-            state.garage = state.garage.filter(item => item.rarityId !== 'common' && item.rarityId !== 'uncommon');
-            state.balance += totalGain;
-            playCoinSound();
-            spawnFloatingIncome(`+${formatRub(totalGain)} ₽`);
-            showToast(`Продано номеров (${commons.length}) на +${formatRub(totalGain)} ₽`);
-            saveState();
-            renderAll();
-        }
-
-        // ==========================================
-        // 6. УЛУЧШЕНИЯ, ГРАНТ И ЭНЕРГО-ИМПУЛЬС
-        // ==========================================
-        function getUpgradeCost(upg) {
-            const lvl = state.upgrades[upg.id] || 0;
-            return Math.round((upg.baseCost * Math.pow(upg.costMult, lvl)) / 100) * 100;
-        }
-
-        function buyUpgrade(upgradeId) {
-            const upg = UPGRADES_CONFIG.find(u => u.id === upgradeId);
-            if (!upg) return;
-            const lvl = state.upgrades[upgradeId] || 0;
-            if (lvl >= upg.maxLevel) {
-                showToast('Достигнут максимальный уровень');
-                return;
-            }
-            const cost = getUpgradeCost(upg);
-            if (state.balance < cost) {
-                showToast('Недостаточно средств для улучшения');
-                return;
-            }
-            state.balance -= cost;
-            state.upgrades[upgradeId] = lvl + 1;
-            playCoinSound();
-            showToast(`Улучшено: ${upg.title} (Ур. ${state.upgrades[upgradeId]})`);
-            saveState();
-            renderAll();
-        }
-
-        function claimBailout() {
-            if (state.balance >= 1500 || state.garage.length > 0) return;
-            state.balance += 5000;
-            playCoinSound();
-            spawnFloatingIncome('+5 000 ₽');
-            showToast('Получен стартовый грант МРЭО: +5 000 ₽');
-            saveState();
-            renderAll();
-        }
-
-        function claimEnergyImpulse() {
-            const now = Date.now();
-            const elapsed = now - (state.lastImpulseAt || 0);
-            if (elapsed < IMPULSE_COOLDOWN_MS) {
-                const leftSec = Math.ceil((IMPULSE_COOLDOWN_MS - elapsed) / 1000);
-                showToast(`Энерго-импульс будет готов через ${leftSec} сек`);
-                return;
-            }
-            state.lastImpulseAt = now;
-            state.balance += IMPULSE_REWARD;
-            playCoinSound();
-            spawnFloatingIncome(`+${formatRub(IMPULSE_REWARD)} ₽`);
-            showToast(`Энерго-импульс: +${formatRub(IMPULSE_REWARD)} ₽`);
-            saveState();
-            renderBalance();
-            updateImpulseButton();
-        }
-
-        function updateImpulseButton() {
-            const btn = document.getElementById('impulse-btn');
-            const status = document.getElementById('impulse-status');
-            if (!btn || !status) return;
-            const now = Date.now();
-            const elapsed = now - (state.lastImpulseAt || 0);
-            if (elapsed >= IMPULSE_COOLDOWN_MS) {
-                status.textContent = `+${formatRub(IMPULSE_REWARD)} ₽`;
-                status.className = 'font-mono font-bold text-emerald-300';
-                btn.classList.remove('opacity-65');
-            } else {
-                const leftSec = Math.ceil((IMPULSE_COOLDOWN_MS - elapsed) / 1000);
-                status.textContent = `${leftSec}с`;
-                status.className = 'font-mono font-semibold text-zinc-400';
-                btn.classList.add('opacity-65');
-            }
-        }
-
-        // ==========================================
-        // 7. АВТОПРОДАЖА И МОДАЛЬНЫЕ ОКНА
-        // ==========================================
-        function openAutoSellModal() {
-            renderAutoSellList();
-            document.getElementById('autosell-modal').classList.remove('hidden');
-        }
-
-        function closeAutoSellModal() {
-            document.getElementById('autosell-modal').classList.add('hidden');
-            renderAutoSellSummary();
-        }
-
-        function toggleRarityAutoSell(rarityId) {
-            state.autoSell[rarityId] = !state.autoSell[rarityId];
-            saveState();
-            renderAutoSellList();
-            renderAutoSellSummary();
-        }
-
-        function applyAutoSellPreset(preset) {
-            RARITIES.forEach((r, idx) => {
-                if (preset === 'trash') {
-                    state.autoSell[r.id] = idx <= 1;
-                } else if (preset === 'up_to_epic') {
-                    state.autoSell[r.id] = idx <= 3;
-                } else {
-                    state.autoSell[r.id] = false;
-                }
-            });
-            saveState();
-            renderAutoSellList();
-            renderAutoSellSummary();
-        }
-
-        function renderAutoSellList() {
-            const container = document.getElementById('autosell-rarity-list');
-            if (!container) return;
-            container.innerHTML = RARITIES.map((r) => {
-                const enabled = Boolean(state.autoSell[r.id]);
-                return `
-                    <div class="flex items-center justify-between bg-[#181528] rounded-xl px-3 py-2 border border-violet-500/15">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${r.badgeClass}">${r.name}</span>
-                            <span class="text-[10px] text-zinc-400 truncate">${formatRub(r.minPrice)}–${formatRub(r.maxPrice)} ₽</span>
-                        </div>
-                        <button onclick="toggleRarityAutoSell('${r.id}')" class="tap-btn px-2.5 py-1 rounded-lg text-[10px] font-bold ${enabled ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-zinc-800 text-zinc-400 border border-zinc-700'}">
-                            ${enabled ? 'ВКЛ' : 'ВЫКЛ'}
-                        </button>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderAutoSellSummary() {
-            const summaryEl = document.getElementById('autosell-summary');
-            if (!summaryEl) return;
-            const activeNames = RARITIES.filter(r => state.autoSell[r.id]).map(r => r.name);
-            if (activeNames.length === 0) {
-                summaryEl.textContent = 'Автопродажа: выключена (все в защиту)';
-            } else if (activeNames.length === RARITIES.length) {
-                summaryEl.textContent = 'Автопродажа: все редкости';
-            } else {
-                summaryEl.textContent = `Автопродажа: ${activeNames.slice(0, 2).join(', ')}${activeNames.length > 2 ? ` +${activeNames.length - 2}` : ''}`;
-            }
-        }
-
-        function openDemoEffectsModal() {
-            document.getElementById('demo-effects-modal').classList.remove('hidden');
-        }
-
-        function closeDemoEffectsModal() {
-            document.getElementById('demo-effects-modal').classList.add('hidden');
-        }
-
-        function openResetModal() {
-            document.getElementById('reset-modal').classList.remove('hidden');
-        }
-
-        function closeResetModal() {
-            document.getElementById('reset-modal').classList.add('hidden');
-        }
-
-        function confirmReset() {
-            if (spinIntervalId) {
-                clearInterval(spinIntervalId);
-                spinIntervalId = null;
-            }
-            isSpinning = false;
-            pendingRarePlate = null;
-            rareDropsLog = [];
-            passiveTickElapsed = 0;
-            state = createInitialState();
-            saveState();
-            closeResetModal();
-            closeRareModal();
-            const plateCard = document.getElementById('plate-card');
-            clearPlateRarityClasses(plateCard);
-            renderPlateFaces({ l1: 'А', digits: '777', l23: 'АА', region: '777' });
-            document.getElementById('rarity-badge').className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-500/10 text-violet-300 border border-violet-500/20';
-            document.getElementById('rarity-badge').textContent = 'Готов к выдаче';
-            document.getElementById('plate-reason').textContent = 'Нажмите «Крутить номер»';
-            showToast('Прогресс сброшен до начального');
-            renderAll();
-        }
-
-        // ==========================================
-        // 8. ВКЛАДКИ, РЕНДЕР И ВИЗУАЛЬНЫЕ ЭФФЕКТЫ
-        // ==========================================
-        function switchTab(tabName) {
-            ['spin', 'garage', 'upgrades'].forEach(t => {
-                const sec = document.getElementById(`tab-${t}`);
-                const nav = document.getElementById(`nav-${t}`);
-                if (sec) sec.classList.toggle('hidden', t !== tabName);
-                if (nav) {
-                    if (t === tabName) {
-                        nav.className = 'tap-btn py-2 px-2 rounded-xl flex flex-col items-center justify-center gap-1 bg-violet-600/20 text-violet-200 border border-violet-500/35';
-                    } else {
-                        nav.className = 'tap-btn py-2 px-2 rounded-xl flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-200 border border-transparent';
-                    }
-                }
-            });
-            if (tabName === 'garage') renderGarage();
-            if (tabName === 'upgrades') {
-                renderUpgrades();
-                renderOddsTable();
-            }
-        }
-
-        function clearPlateRarityClasses(el) {
-            if (!el) return;
-            el.classList.remove('rolling', 'drop-pop', 'rare', 'epic', 'legendary', 'emerald', 'ruby', 'deity');
-        }
-
-        function renderPlateFaces(data) {
-            document.getElementById('plate-l1').textContent = data.l1 || 'А';
-            document.getElementById('plate-digits').textContent = data.digits || '777';
-            document.getElementById('plate-l23').textContent = data.l23 || 'АА';
-            document.getElementById('plate-region').textContent = data.region || '777';
-        }
-
-        function applyPlateRarityVisuals(plate) {
-            const plateCard = document.getElementById('plate-card');
-            const badge = document.getElementById('rarity-badge');
-            const reasonEl = document.getElementById('plate-reason');
-            const rarity = RARITIES[plate.rarityIndex] || RARITIES[0];
-
-            clearPlateRarityClasses(plateCard);
-            plateCard.classList.add('drop-pop');
-            if (['rare', 'epic', 'legendary', 'emerald', 'ruby', 'deity'].includes(plate.rarityId)) {
-                plateCard.classList.add(plate.rarityId);
-            }
-
-            badge.className = `inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${rarity.badgeClass}`;
-            badge.textContent = `${rarity.name} • ${formatRub(plate.price)} ₽`;
-            reasonEl.textContent = plate.reason;
-        }
-
-        function triggerSheenAnimation() {
-            const sheen = document.getElementById('plate-sheen');
-            if (!sheen) return;
-            sheen.classList.remove('animate');
-            void sheen.offsetWidth;
-            sheen.classList.add('animate');
-        }
-
-        function pulseAppShell() {
-            const shell = document.getElementById('app-shell');
-            if (!shell) return;
-            shell.classList.remove('shell-drop-pulse');
-            void shell.offsetWidth;
-            shell.classList.add('shell-drop-pulse');
-        }
-
-        function pushRareDropTicker(plate) {
-            rareDropsLog.unshift(plate);
-            if (rareDropsLog.length > 12) rareDropsLog.pop();
-            renderRareDropsTicker();
-        }
-
-        function renderRareDropsTicker() {
-            const container = document.getElementById('rare-drops-ticker');
-            const countEl = document.getElementById('rare-log-count');
-            if (!container || !countEl) return;
-            countEl.textContent = String(rareDropsLog.length);
-            if (rareDropsLog.length === 0) {
-                container.innerHTML = '<span class="italic text-[11px] text-zinc-600">Пока пусто — крутите слот</span>';
-                return;
-            }
-            container.innerHTML = rareDropsLog.map(item => {
-                const r = RARITIES[item.rarityIndex] || RARITIES[0];
-                return `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold shrink-0 ${r.badgeClass}">${item.mainText} ${item.region}</span>`;
-            }).join('');
-        }
-
-        function spawnFloatingIncome(text) {
-            const container = document.getElementById('floating-container');
-            if (!container) return;
-            const el = document.createElement('div');
-            el.className = 'float-income text-xs font-extrabold text-emerald-300 drop-shadow-[0_2px_8px_rgba(16,185,129,0.5)]';
-            el.textContent = text;
-            container.appendChild(el);
-            setTimeout(() => el.remove(), 1000);
-        }
-
-        function showToast(msg) {
-            const banner = document.getElementById('toast-banner');
-            const textEl = document.getElementById('toast-text');
-            if (!banner || !textEl) return;
-            textEl.textContent = msg;
-            banner.classList.remove('hidden');
-            if (toastTimeoutId) clearTimeout(toastTimeoutId);
-            toastTimeoutId = setTimeout(() => {
-                banner.classList.add('hidden');
-            }, 2800);
-        }
-
-        function hideToast() {
-            const banner = document.getElementById('toast-banner');
-            if (banner) banner.classList.add('hidden');
-        }
-
-        function renderBalance() {
-            document.getElementById('balance-display').textContent = formatRub(state.balance);
-            const passivePerTick = state.garage.reduce((sum, p) => sum + (p.passivePerTick || 0), 0);
-            document.getElementById('passive-display').textContent = `+${formatRub(passivePerTick)} ₽ / 5с`;
-
-            const rescueBar = document.getElementById('rescue-bar');
-            if (rescueBar) {
-                const showRescue = state.balance < 1500 && state.garage.length === 0 && !isSpinning;
-                rescueBar.classList.toggle('hidden', !showRescue);
-            }
-        }
-
-        function renderTierButtons() {
-            SPIN_TIERS.forEach((t, idx) => {
-                const btn = document.getElementById(`tier-btn-${idx}`);
-                if (!btn) return;
-                if (idx === state.selectedTier) {
-                    btn.className = 'tap-btn tier-btn py-1.5 px-1.5 rounded-lg text-[11px] font-semibold bg-violet-600 text-white shadow-sm';
-                } else {
-                    btn.className = 'tap-btn tier-btn py-1.5 px-1.5 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-zinc-200';
-                }
-            });
-        }
-
-        function renderTurboButton() {
-            const btn = document.getElementById('turbo-toggle-btn');
-            if (!btn) return;
-            if (state.turboMode) {
-                btn.textContent = 'Турбо ⚡';
-                btn.className = 'tap-btn px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border shrink-0 bg-violet-600/30 text-violet-200 border-violet-400/50';
-            } else {
-                btn.textContent = 'Обычно';
-                btn.className = 'tap-btn px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border shrink-0 bg-[#191529] text-zinc-400 border-violet-500/20';
-            }
-        }
-
-        function updateSpinButtonState() {
-            const tier = SPIN_TIERS[state.selectedTier] || SPIN_TIERS[0];
-            const btn = document.getElementById('spin-button');
-            const label = document.getElementById('spin-btn-label');
-            const costEl = document.getElementById('spin-btn-cost');
-            if (!btn || !label || !costEl) return;
-
-            costEl.textContent = `${formatRub(tier.cost)} ₽`;
-            if (isSpinning) {
-                label.textContent = 'Выдача номера...';
-                btn.disabled = true;
-                btn.classList.add('opacity-75', 'cursor-not-allowed');
-            } else if (state.balance < tier.cost) {
-                label.textContent = 'Не хватает средств';
-                btn.disabled = true;
-                btn.classList.add('opacity-60', 'cursor-not-allowed');
-            } else {
-                label.textContent = 'Крутить номер';
-                btn.disabled = false;
-                btn.classList.remove('opacity-75', 'opacity-60', 'cursor-not-allowed');
-            }
-        }
-
-        function renderStats() {
-            document.getElementById('stat-spins').textContent = formatRub(state.totalSpins);
-            document.getElementById('stat-best').textContent = `${formatRub(state.bestDropPrice)} ₽`;
-
-            const comboPill = document.getElementById('combo-pill');
-            if (comboPill) {
-                if (state.combo >= 2) {
-                    comboPill.textContent = `COMBO x${state.combo}`;
-                    comboPill.classList.remove('hidden');
-                } else {
-                    comboPill.classList.add('hidden');
-                }
-            }
-        }
-
-        function renderGarage() {
-            const listEl = document.getElementById('garage-list');
-            const countEl = document.getElementById('garage-count');
-            const capEl = document.getElementById('garage-cap');
-            if (!listEl || !countEl || !capEl) return;
-
-            const cap = getGarageCapacity();
-            countEl.textContent = String(state.garage.length);
-            capEl.textContent = String(cap);
-
-            if (state.garage.length === 0) {
-                listEl.innerHTML = `
-                    <div class="bg-[#11101a]/70 border border-dashed border-violet-500/20 rounded-2xl p-6 text-center">
-                        <p class="text-xs font-medium text-zinc-400">Гараж пока пуст</p>
-                        <p class="text-[11px] text-zinc-600 mt-1">Оставьте редкие или ценные номера из рулетки, чтобы получать пассивный доход каждые 5 секунд.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            listEl.innerHTML = state.garage.map((item) => {
-                const rarity = RARITIES[item.rarityIndex] || RARITIES[0];
-                return `
-                    <div class="bg-[#11101a] border border-violet-500/20 rounded-2xl p-3 flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="plate-font text-sm font-extrabold text-white bg-[#f8fafc] text-zinc-950 px-2 py-0.5 rounded border border-zinc-900">
-                                    ${item.mainText} <span class="text-xs">${item.region}</span>
-                                </span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${rarity.badgeClass}">${rarity.name}</span>
-                            </div>
-                            <div class="text-[11px] text-zinc-400 mt-1 truncate">
-                                ${item.reason} • <span class="text-violet-300 font-semibold">+${formatRub(item.passivePerTick)} ₽ / 5с</span>
-                            </div>
-                        </div>
-                        <button onclick="sellGaragePlate('${item.id}')" class="tap-btn px-3 py-2 rounded-xl text-[11px] font-bold bg-[#1c172e] text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/15 shrink-0">
-                            ${formatRub(item.price)} ₽
-                        </button>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderUpgrades() {
-            const container = document.getElementById('upgrades-list');
-            if (!container) return;
-
-            container.innerHTML = UPGRADES_CONFIG.map((upg) => {
-                const lvl = state.upgrades[upg.id] || 0;
-                const isMax = lvl >= upg.maxLevel;
-                const cost = getUpgradeCost(upg);
-                const canAfford = !isMax && state.balance >= cost;
-
-                return `
-                    <div class="bg-[#11101a] border border-violet-500/20 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold text-white">${upg.title}</span>
-                                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/25">
-                                    Ур. ${lvl}/${upg.maxLevel}
-                                </span>
-                            </div>
-                            <p class="text-[11px] text-zinc-400 mt-0.5 leading-snug">${upg.desc}</p>
-                        </div>
-                        <button onclick="buyUpgrade('${upg.id}')" ${isMax || !canAfford ? 'disabled' : ''} class="tap-btn px-3 py-2 rounded-xl text-[11px] font-bold shrink-0 ${isMax ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed' : canAfford ? 'bg-violet-600 text-white hover:bg-violet-500 shadow-[0_4px_14px_rgba(124,58,237,0.3)]' : 'bg-[#1a1629] text-zinc-500 border border-violet-500/15 opacity-60 cursor-not-allowed'}">
-                            ${isMax ? 'МАКС' : `${formatRub(cost)} ₽`}
-                        </button>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderOddsTable() {
-            const tableEl = document.getElementById('rarity-table');
-            const tierNameEl = document.getElementById('odds-tier-name');
-            if (!tableEl || !tierNameEl) return;
-
-            const tier = SPIN_TIERS[state.selectedTier] || SPIN_TIERS[0];
-            tierNameEl.textContent = tier.name;
-            const dist = getAdjustedWeights(tier.id);
-
-            tableEl.innerHTML = RARITIES.map((r, idx) => {
-                const pct = dist[idx] ? dist[idx].percent : 0;
-                const formattedPct = pct >= 1 ? `${pct.toFixed(1)}%` : pct >= 0.01 ? `${pct.toFixed(2)}%` : '<0.01%';
-                return `
-                    <div class="flex items-center justify-between text-[11px] py-1 px-2 rounded-lg bg-[#161324]/80">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${r.badgeClass}">${r.name}</span>
-                            <span class="text-[10px] text-zinc-400 truncate">${formatRub(r.minPrice)}–${formatRub(r.maxPrice)} ₽</span>
-                        </div>
-                        <span class="font-mono font-bold text-violet-200 shrink-0">${formattedPct}</span>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderAll() {
-            renderSoundIcon();
-            renderBalance();
-            renderTierButtons();
-            renderTurboButton();
-            renderAutoSellSummary();
-            renderRareDropsTicker();
-            updateSpinButtonState();
-            updateImpulseButton();
-            renderStats();
-            renderGarage();
-            renderUpgrades();
-            renderOddsTable();
-        }
-
-        // ==========================================
-        // 9. ПАССИВНЫЙ ДОХОД (КАЖДЫЕ 5 СЕКУНД)
-        // ==========================================
-        setInterval(() => {
-            passiveTickElapsed += 200;
-            const ratio = Math.min(100, (passiveTickElapsed / PASSIVE_INTERVAL_MS) * 100);
-            const bar = document.getElementById('passive-progress-bar');
-            if (bar) bar.style.width = `${ratio}%`;
-
-            if (passiveTickElapsed >= PASSIVE_INTERVAL_MS) {
-                passiveTickElapsed = 0;
-                if (bar) bar.style.width = '0%';
-
-                const income = state.garage.reduce((sum, item) => sum + (item.passivePerTick || 0), 0);
-                if (income > 0) {
-                    state.balance += income;
-                    spawnFloatingIncome(`+${formatRub(income)} ₽`);
-                    saveState();
-                    renderBalance();
-                    updateSpinButtonState();
-                    renderUpgrades();
-                }
-            }
-
-            updateImpulseButton();
-        }, 200);
-
-        // ==========================================
-        // 10. CANVAS САЛЮТЫ И КОСМОС («БОЖЕСТВО»)
-        // ==========================================
-        const celebCanvas = document.getElementById('celebration-canvas');
-        const celebCtx = celebCanvas.getContext('2d');
-        let particles = [];
-        let celebMode = null;
-        let celebEndTime = 0;
-        let celebRafId = null;
-
-        function resizeCelebCanvas() {
-            celebCanvas.width = window.innerWidth;
-            celebCanvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCelebCanvas);
-        resizeCelebCanvas();
-
-        const CELEBRATION_PALETTES = {
-            legendary: ['#fbbf24', '#f59e0b', '#fef08a', '#ffffff'],
-            emerald: ['#34d399', '#10b981', '#a7f3d0', '#6ee7b7'],
-            ruby: ['#fb7185', '#f43f5e', '#fda4af', '#fecdd3'],
-            deity: ['#e879f9', '#a855f7', '#facc15', '#38bdf8', '#ffffff']
-        };
-
-        function spawnFireworkBurst(x, y, colors, count) {
-            for (let i = 0; i < count; i++) {
-                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
-                const speed = 2.2 + Math.random() * 5.2;
-                particles.push({
-                    x,
-                    y,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    alpha: 1,
-                    decay: 0.014 + Math.random() * 0.014,
-                    radius: 2 + Math.random() * 2.5,
-                    color: pickRandom(colors),
-                    gravity: celebMode === 'deity' ? 0.02 : 0.08
-                });
-            }
-        }
-
-        function triggerCelebration(mode) {
-            celebMode = mode;
-            const duration = mode === 'deity' ? 3200 : 2100;
-            celebEndTime = Date.now() + duration;
-            const palette = CELEBRATION_PALETTES[mode] || CELEBRATION_PALETTES.legendary;
-            const burstCount = mode === 'deity' ? 65 : 40;
-
-            spawnFireworkBurst(celebCanvas.width * 0.5, celebCanvas.height * 0.36, palette, burstCount);
-            if (mode === 'deity' || mode === 'ruby') {
-                setTimeout(() => {
-                    spawnFireworkBurst(celebCanvas.width * 0.28, celebCanvas.height * 0.28, palette, burstCount);
-                    spawnFireworkBurst(celebCanvas.width * 0.72, celebCanvas.height * 0.30, palette, burstCount);
-                }, 260);
-            }
-
-            if (!celebRafId) {
-                runCelebrationLoop();
-            }
-        }
-
-        function runCelebrationLoop() {
-            celebCtx.clearRect(0, 0, celebCanvas.width, celebCanvas.height);
-
-            if (celebMode === 'deity' && Date.now() < celebEndTime) {
-                const grad = celebCtx.createRadialGradient(
-                    celebCanvas.width * 0.5,
-                    celebCanvas.height * 0.38,
-                    20,
-                    celebCanvas.width * 0.5,
-                    celebCanvas.height * 0.38,
-                    Math.max(celebCanvas.width, celebCanvas.height) * 0.65
-                );
-                grad.addColorStop(0, 'rgba(232, 121, 249, 0.16)');
-                grad.addColorStop(0.5, 'rgba(139, 92, 246, 0.08)');
-                grad.addColorStop(1, 'rgba(8, 8, 12, 0)');
-                celebCtx.fillStyle = grad;
-                celebCtx.fillRect(0, 0, celebCanvas.width, celebCanvas.height);
-            }
-
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += p.gravity;
-                p.vx *= 0.985;
-                p.alpha -= p.decay;
-
-                if (p.alpha <= 0) {
-                    particles.splice(i, 1);
-                    continue;
-                }
-
-                celebCtx.save();
-                celebCtx.globalAlpha = Math.max(0, p.alpha);
-                celebCtx.fillStyle = p.color;
-                celebCtx.beginPath();
-                celebCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                celebCtx.fill();
-                celebCtx.restore();
-            }
-
-            if (particles.length > 0 || Date.now() < celebEndTime) {
-                celebRafId = requestAnimationFrame(runCelebrationLoop);
-            } else {
-                celebMode = null;
-                celebRafId = null;
-                celebCtx.clearRect(0, 0, celebCanvas.width, celebCanvas.height);
-            }
-        }
-
-        // ==========================================
-        // 11. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
-        // ==========================================
-        window.addEventListener('DOMContentLoaded', () => {
-            renderAll();
-        });
-    </script>
-</body>
-</html>
+        let state = null;
+        state = loadState();
+        let isSpinning = false;
+        let spinIntervalId = null;
+// ... existing code ... -->
